@@ -1,14 +1,32 @@
 // Faux serveur pour "npm run demo" : sert a tester les pages avant que les
 // vrais services soient prets. Rafraichir la page remet les donnees a zero.
+// Tous les comptes ont le mot de passe : demo1234
 
+const comptes = [
+  { id: 1, prenom: 'Amina', nom: 'Test', email: 'etudiant@unipfe.dz', roles: ['etudiant'], specialite: 'Génie logiciel' },
+  { id: 2, prenom: 'Yacine', nom: 'Test', email: 'sansbinome@unipfe.dz', roles: ['etudiant'], specialite: 'Génie logiciel' },
+  { id: 3, prenom: 'Karim', nom: 'Test', email: 'enseignant@unipfe.dz', roles: ['enseignant', 'encadrant', 'jury'], specialite: 'Réseaux' },
+  { id: 4, prenom: 'Nadia', nom: 'Test', email: 'responsable@unipfe.dz', roles: ['responsable'], specialite: '' },
+  { id: 5, prenom: 'Samir', nom: 'Test', email: 'admin@unipfe.dz', roles: ['admin'], specialite: '' },
+];
+
+const ok = (donnees) => ({ code: 200, donnees });
 const refus = (code, erreur) => ({ code, donnees: { erreur } });
 
 export async function repondre(chemin, methode, corps, token) {
   await new Promise((fini) => setTimeout(fini, 300)); // imite le temps du reseau
   const route = `${methode} ${chemin}`;
 
-  // Une ancienne connexion est encore dans le navigateur : on l'oublie
-  if (route === 'GET /auth/me') return refus(401, 'Tu dois te connecter');
+  if (route === 'POST /auth/login') {
+    const compte = comptes.find((c) => c.email === corps.email);
+    if (!compte || corps.motDePasse !== 'demo1234') return refus(401, 'Email ou mot de passe incorrect');
+    return ok({ token: `faux-${compte.id}`, user: compte });
+  }
+
+  const moi = comptes.find((c) => token === `faux-${c.id}`);
+  if (!moi) return refus(401, 'Tu dois te connecter');
+
+  if (route === 'GET /auth/me') return ok({ ...moi });
 
   return refus(404, `Route pas encore simulée : ${route}`);
 }
