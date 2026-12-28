@@ -1,0 +1,55 @@
+# Routes API
+
+- JSON partout, sauf les fichiers
+- Token : `Authorization: Bearer ...`
+- Erreur : `{"erreur": "..."}`
+- 400 mauvaise donnée, 401 pas connecté, 403 pas le droit, 404 existe pas, 409 déjà fait ou déjà pris
+
+Rôles : etudiant, enseignant, encadrant, responsable, jury, admin
+
+## users (4001)
+
+- `POST /auth/login` {email, motDePasse} -> {token, user}
+- `GET /auth/me`
+- `GET /users/me`
+- `PATCH /users/me` {nom, prenom, specialite}
+- `GET /users?role=` (admin, responsable, et étudiant pour chercher un binôme)
+- `POST /users` {nom, prenom, email, motDePasse, roles, specialite} (admin)
+- `PATCH /users/:id` (admin)
+- `PATCH /users/:id/actif` {actif} (admin)
+
+## sujets (4002)
+
+Sujets
+- `POST /sujets` {titre, description, specialite, domaine} (enseignant)
+- `GET /sujets/mes` (enseignant)
+- `PATCH /sujets/:id` (enseignant, seulement les siens)
+- `GET /sujets?statut=en_attente` (responsable)
+- `PATCH /sujets/:id/decision` {decision, motif} (responsable)
+- `GET /catalogue?specialite=&domaine=&encadrant=&q=`
+- `GET /sujets/:id`
+
+statut : en_attente, accepte, refuse, attribue
+
+Binômes
+- `POST /binomes` {etudiantId}
+- `GET /binomes/moi`
+- `PATCH /binomes/:id/reponse` {reponse}
+
+statut : en_attente, actif, refuse
+
+Candidatures
+- `POST /candidatures` {sujetId} (étudiant)
+- `GET /candidatures/mes` (étudiant)
+- `GET /candidatures?statut=` (responsable)
+- `PATCH /candidatures/:id/decision` {decision, motif} (responsable)
+- `POST /affectations` {candidatureId, encadrantId} (responsable)
+- `GET /affectations` (responsable)
+
+statut : en_attente, acceptee, refusee, close
+
+## suivi (4003)
+
+- `POST /pfes` {sujetId, titre, etudiant1Id, etudiant2Id, encadrantId} (appelé par le service sujets, avec `x-internal-key`)
+
+Le reste (livrables, rendez-vous, soutenances, notifications) : on l'ajoute au sprint 2.
