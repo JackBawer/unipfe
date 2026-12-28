@@ -1,16 +1,11 @@
 import cors from 'cors';
 import express from 'express';
-import pg from 'pg';
+import { pool } from './db.js';
 
-const { Pool } = pg;
 const app = express();
 
 app.use(cors({ origin: true, credentials: true }));
 app.use(express.json());
-
-const pool = new Pool({
-  connectionString: process.env.DATABASE_URL
-});
 
 app.use((req, _res, next) => {
   req.user = {
@@ -30,6 +25,13 @@ app.get('/health', async (_req, res) => {
 });
 
 app.use((_req, res) => res.status(404).json({ erreur: 'Route inexistante' }));
+
+app.use((err, _req, res, _next) => {
+  console.error(err);
+  res.status(err.status || 500).json({
+    erreur: err.status ? 'Requête invalide' : 'Erreur serveur'
+  });
+});
 
 const port = process.env.PORT || 4003;
 app.listen(port, '0.0.0.0', () => console.log(`Suivi service listening on ${port}`));
