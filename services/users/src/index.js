@@ -1,6 +1,8 @@
 import cors from 'cors';
 import express from 'express';
 import { pool } from './db.js';
+import { initializeUsersSchema } from './schema.js';
+import { authRouter } from './routes/auth.js';
 
 const app = express();
 
@@ -14,6 +16,8 @@ app.use((req, _res, next) => {
   };
   next();
 });
+
+app.use(authRouter);
 
 app.get('/health', async (_req, res) => {
   try {
@@ -34,4 +38,16 @@ app.use((err, _req, res, _next) => {
 });
 
 const port = process.env.PORT || 4001;
-app.listen(port, '0.0.0.0', () => console.log(`Users service listening on ${port}`));
+
+initializeUsersSchema()
+  .then(() => {
+    app.listen(port, '0.0.0.0', () => {
+      console.log(`Users service listening on ${port}`);
+    });
+  })
+  .catch((error) => {
+    console.error('Impossible d’initialiser la base users :', error.message);
+    app.listen(port, '0.0.0.0', () => {
+      console.log(`Users service listening sans schéma sur ${port}`);
+    });
+  });
