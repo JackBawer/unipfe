@@ -1,0 +1,117 @@
+services:
+  frontend:
+    build: ./frontend
+    ports:
+      - "3000:3000"
+    environment:
+      - VITE_USERS_URL=http://localhost:4001
+      - VITE_SUJETS_URL=http://localhost:4002
+      - VITE_SUIVI_URL=http://localhost:4003
+    depends_on:
+      users:
+        condition: service_healthy
+      sujets:
+        condition: service_healthy
+      suivi:
+        condition: service_healthy
+
+  users:
+    build: ./services/users
+    ports:
+      - "4001:4001"
+    env_file:
+      - .env
+    environment:
+      - DATABASE_URL=postgresql://unipfe:unipfe@users-db:5432/users_db
+      - PORT=4001
+    depends_on:
+      users-db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://localhost:4001/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  sujets:
+    build: ./services/sujets
+    ports:
+      - "4002:4002"
+    env_file:
+      - .env
+    environment:
+      - DATABASE_URL=postgresql://unipfe:unipfe@sujets-db:5432/sujets_db
+      - PORT=4002
+    depends_on:
+      sujets-db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://localhost:4002/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  suivi:
+    build: ./services/suivi
+    ports:
+      - "4003:4003"
+    env_file:
+      - .env
+    environment:
+      - DATABASE_URL=postgresql://unipfe:unipfe@suivi-db:5432/suivi_db
+      - PORT=4003
+    depends_on:
+      suivi-db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://localhost:4003/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  users-db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: users_db
+      POSTGRES_USER: unipfe
+      POSTGRES_PASSWORD: unipfe
+    volumes:
+      - users-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U unipfe -d users_db"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  sujets-db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: sujets_db
+      POSTGRES_USER: unipfe
+      POSTGRES_PASSWORD: unipfe
+    volumes:
+      - sujets-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U unipfe -d sujets_db"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  suivi-db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: suivi_db
+      POSTGRES_USER: unipfe
+      POSTGRES_PASSWORD: unipfe
+    volumes:
+      - suivi-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U unipfe -d suivi_db"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  users-db-data:
+  sujets-db-data:
+  suivi-db-data:
