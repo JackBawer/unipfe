@@ -10,13 +10,15 @@ Rôles : etudiant, enseignant, encadrant, responsable, jury, admin
 ## users (4001)
 
 - `POST /auth/login` {email, motDePasse} -> {token, user}
-- `GET /auth/me`
-- `GET /users/me`
-- `PATCH /users/me` {nom, prenom, specialite}
+- `GET /auth/me` -> user
+- `GET /users/me` -> user
+- `PATCH /users/me` {nom, prenom, specialite} -> user
 - `GET /users?role=` (admin, responsable, et étudiant pour chercher un binôme)
 - `POST /users` {nom, prenom, email, motDePasse, roles, specialite} (admin)
 - `PATCH /users/:id` (admin)
 - `PATCH /users/:id/actif` {actif} (admin)
+
+user : {id, nom, prenom, email, roles, specialite}, jamais le mot de passe
 
 ## sujets (4002)
 
@@ -40,7 +42,7 @@ statut : en_attente, actif, refuse
 
 Candidatures
 - `POST /candidatures` {sujetId} (étudiant)
-- `GET /candidatures/mes` (étudiant)
+- `GET /candidatures/mes` (étudiant) -> {binomeId, candidatures: [{id, sujetId, sujetTitre, date, statut, motif}]}, binomeId null sans binôme
 - `GET /candidatures?statut=` (responsable)
 - `PATCH /candidatures/:id/decision` {decision, motif} (responsable)
 - `POST /affectations` {candidatureId, encadrantId} (responsable)

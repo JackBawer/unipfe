@@ -1,0 +1,128 @@
+/* Couleurs du projet : change-les ici, toute l'appli suit. */
+:root {
+  --principale: #2b3f8c;
+  --principale-foncee: #1f2f6b;
+  --principale-claire: #e9ecf8;
+  --texte: #1c2233;
+  --texte-doux: #596178;
+  --bordure: #d5d9e5;
+  --fond: #f5f6fa;
+  --vert: #176b41;    --vert-clair: #dff3e7;
+  --orange: #8a4b00;  --orange-clair: #ffecd1;
+  --rouge: #b02a30;   --rouge-clair: #fde5e5;
+  --gris: #4d5468;    --gris-clair: #e6e8ef;
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--fond); color: var(--texte);
+  font-family: 'Figtree Variable', system-ui, sans-serif; line-height: 1.5;
+}
+h1 { font-size: 1.75rem; line-height: 1.2; margin: 0 0 1.25rem; }
+h2 { font-size: 1.125rem; margin: 0 0 0.75rem; }
+a { color: var(--principale); }
+:focus-visible { outline: 3px solid #f4b740; outline-offset: 2px; }
+.centre { max-width: 32rem; margin: 4rem auto; padding: 0 1rem; text-align: center; }
+
+/* Mise en page */
+.page {
+  min-height: 100vh; display: grid;
+  grid-template: auto 1fr / 14rem minmax(0, 1fr);
+  grid-template-areas: 'en-tete en-tete' 'menu contenu';
+}
+.en-tete {
+  grid-area: en-tete; display: flex; align-items: center; gap: 1rem;
+  padding: 0.625rem 1.25rem; background: #fff; border-bottom: 1px solid var(--bordure);
+}
+.logo {
+  display: flex; align-items: center; gap: 0.5rem; margin: 0;
+  font-weight: 700; font-size: 1.125rem; color: var(--texte); text-decoration: none;
+}
+.logo img { width: 2rem; height: 2rem; }
+.nom-utilisateur { margin-left: auto; color: var(--texte-doux); }
+.bouton-menu { display: none; }
+.menu { grid-area: menu; padding: 1rem 0.75rem; display: flex; flex-direction: column; gap: 0.125rem; }
+.menu a { padding: 0.5rem 0.75rem; border-radius: 8px; color: var(--texte); text-decoration: none; }
+.menu a:hover { background: var(--gris-clair); }
+.menu a.active { background: var(--principale-claire); color: var(--principale-foncee); font-weight: 600; }
+.contenu { grid-area: contenu; padding: 1.75rem 1.5rem 3rem; max-width: 64rem; width: 100%; }
+.demo { margin: 0 auto; }
+
+/* Composants */
+.bouton {
+  font: inherit; font-weight: 600; padding: 0.5rem 1rem; min-height: 2.75rem;
+  border: 1px solid transparent; border-radius: 8px; cursor: pointer; white-space: nowrap;
+}
+.bouton:disabled { opacity: 0.6; cursor: not-allowed; }
+.bouton-principal { background: var(--principale); color: #fff; }
+.bouton-principal:hover:enabled { background: var(--principale-foncee); }
+.bouton-secondaire { background: #fff; color: var(--texte); border-color: var(--bordure); }
+.bouton-secondaire:hover:enabled { background: var(--gris-clair); }
+.bouton-danger { background: var(--rouge); color: #fff; }
+.bouton-danger:hover:enabled { background: #8f1f25; }
+
+.champ { margin-bottom: 1rem; }
+.champ label { display: block; font-weight: 600; margin-bottom: 0.25rem; }
+.champ input, .champ textarea, .champ select {
+  font: inherit; color: inherit; width: 100%; min-height: 2.75rem; padding: 0.5rem 0.75rem;
+  background: #fff; border: 1px solid #8a91a6; border-radius: 8px;
+}
+.champ [aria-invalid='true'] { border-color: var(--rouge); }
+.champ-erreur { margin: 0.25rem 0 0; color: var(--rouge); }
+
+.carte { background: #fff; border: 1px solid var(--bordure); border-radius: 12px; padding: 1.25rem; margin-bottom: 1rem; }
+.actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0.5rem; margin-top: 1.25rem; }
+.rangee { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+
+.badge { display: inline-block; padding: 0.125rem 0.625rem; border-radius: 99px; font-size: 0.875rem; font-weight: 600; white-space: nowrap; }
+.badge-vert { background: var(--vert-clair); color: var(--vert); }
+.badge-orange { background: var(--orange-clair); color: var(--orange); }
+.badge-rouge { background: var(--rouge-clair); color: var(--rouge); }
+.badge-gris { background: var(--gris-clair); color: var(--gris); }
+
+.message { padding: 0.75rem 1rem; border-radius: 8px; margin-bottom: 1rem; }
+.message-succes { background: var(--vert-clair); color: var(--vert); }
+.message-erreur { background: var(--rouge-clair); color: var(--rouge); }
+.message-info { background: var(--principale-claire); color: var(--principale-foncee); }
+
+.tableau { width: 100%; border-collapse: collapse; background: #fff; border: 1px solid var(--bordure); }
+.tableau th, .tableau td { text-align: left; vertical-align: top; padding: 0.75rem 1rem; border-bottom: 1px solid var(--bordure); }
+.tableau th { font-size: 0.875rem; color: var(--texte-doux); }
+.motif { margin: 0.25rem 0 0; color: var(--texte-doux); }
+.vide { color: var(--texte-doux); }
+
+.fenetre { border: 0; border-radius: 12px; padding: 1.5rem; width: min(28rem, calc(100vw - 2rem)); color: inherit; }
+.fenetre::backdrop { background: rgb(28 34 51 / 0.5); }
+
+/* Pages */
+.suite { margin-top: 1.25rem; }
+.connexion { min-height: 100vh; display: grid; place-items: center; padding: 1rem; }
+.connexion .carte { width: min(24rem, 100%); padding: 2rem; }
+.connexion h1 { margin-top: 1.5rem; }
+.connexion .bouton { width: 100%; margin-top: 0.5rem; }
+.infos { display: grid; grid-template-columns: 8rem 1fr; gap: 0.625rem 1rem; margin: 0; }
+.infos dt { color: var(--texte-doux); }
+.infos dd { margin: 0; overflow-wrap: anywhere; }
+.raccourcis { margin: 0; padding-left: 1.25rem; line-height: 2; }
+
+/* Telephone */
+@media (max-width: 720px) {
+  .page { grid-template: auto auto 1fr / minmax(0, 1fr); grid-template-areas: 'en-tete' 'menu' 'contenu'; }
+  .en-tete { padding: 0.625rem 1rem; gap: 0.75rem; }
+  .en-tete .bouton { margin-left: auto; }
+  .nom-utilisateur { display: none; }
+  .bouton-menu {
+    display: block; font: inherit; font-weight: 600; min-height: 2.75rem; padding: 0 0.75rem;
+    background: var(--principale-claire); color: var(--principale-foncee); border: 0; border-radius: 8px;
+  }
+  .menu { display: none; background: #fff; border-bottom: 1px solid var(--bordure); }
+  .menu-ouvert { display: flex; }
+  .menu a { padding: 0.75rem; }
+  .contenu { padding: 1.25rem 1rem 2rem; }
+
+  /* Chaque ligne du tableau devient un petit bloc */
+  .tableau thead { display: none; }
+  .tableau tr { display: block; padding: 0.75rem 1rem; border-bottom: 1px solid var(--bordure); }
+  .tableau td { display: grid; grid-template-columns: 6rem 1fr; gap: 0.5rem; padding: 0.25rem 0; border: 0; }
+  .tableau td::before { content: attr(data-titre); color: var(--texte-doux); }
+}
