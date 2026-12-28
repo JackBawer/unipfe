@@ -1,6 +1,8 @@
 import cors from 'cors';
 import express from 'express';
 import { pool } from './db.js';
+import { initializeSujetsSchema } from './schema.js';
+import { sujetsRouter } from './routes/sujets.js';
 
 const app = express();
 
@@ -14,6 +16,8 @@ app.use((req, _res, next) => {
   };
   next();
 });
+
+app.use(sujetsRouter);
 
 app.get('/health', async (_req, res) => {
   try {
@@ -34,4 +38,7 @@ app.use((err, _req, res, _next) => {
 });
 
 const port = process.env.PORT || 4002;
-app.listen(port, '0.0.0.0', () => console.log(`Sujets service listening on ${port}`));
+
+initializeSujetsSchema()
+  .catch((error) => console.error('Impossible de créer les tables :', error.message))
+  .then(() => app.listen(port, '0.0.0.0', () => console.log(`Sujets service listening on ${port}`)));
