@@ -26,7 +26,13 @@ export async function repondre(chemin, methode, corps, token) {
   const moi = comptes.find((c) => token === `faux-${c.id}`);
   if (!moi) return refus(401, 'Tu dois te connecter');
 
-  if (route === 'GET /auth/me') return ok({ ...moi });
+  if (route === 'GET /auth/me' || route === 'GET /users/me') return ok({ ...moi });
+
+  if (route === 'PATCH /users/me') {
+    if (!corps.nom?.trim() || !corps.prenom?.trim()) return refus(400, 'Le nom et le prénom sont obligatoires');
+    Object.assign(moi, { nom: corps.nom.trim(), prenom: corps.prenom.trim(), specialite: corps.specialite });
+    return ok({ ...moi });
+  }
 
   return refus(404, `Route pas encore simulée : ${route}`);
 }
