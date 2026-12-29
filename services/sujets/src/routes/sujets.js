@@ -96,6 +96,27 @@ sujetsRouter.get('/sujets', verifierToken, async (req, res) => {
   res.json(rows);
 });
 
+// pour chercher un bout de mot
+function contient(texte) {
+  return `%${String(texte || '').trim().replace(/[\\%_]/g, '\\$&')}%`;
+}
+
+// les sujets acceptes, avec recherche et filtres (UNI-19)
+sujetsRouter.get('/catalogue', verifierToken, async (req, res) => {
+  const { q, specialite, domaine } = req.query;
+
+  const { rows } = await pool.query(
+    `SELECT ${COLONNES} FROM sujets
+     WHERE statut = 'accepte'
+       AND (unaccent(titre) ILIKE unaccent($1) OR unaccent(description) ILIKE unaccent($1))
+       AND unaccent(specialite) ILIKE unaccent($2)
+       AND unaccent(domaine) ILIKE unaccent($3)
+     ORDER BY id DESC`,
+    [contient(q), contient(specialite), contient(domaine)]
+  );
+  res.json(rows);
+});
+
 // accepter ou refuser un sujet (UNI-18)
 sujetsRouter.patch('/sujets/:id/decision', verifierToken, async (req, res) => {
   if (!req.user.roles.includes('responsable')) {
