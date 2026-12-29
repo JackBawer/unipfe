@@ -25,7 +25,7 @@ user : {id, nom, prenom, email, roles, specialite}, jamais le mot de passe
 Sujets
 - `POST /sujets` {titre, description, specialite, domaine} (enseignant)
 - `GET /sujets/mes` (enseignant)
-- `PATCH /sujets/:id` (enseignant, seulement les siens)
+- `PATCH /sujets/:id` (enseignant, seulement les siens, le sujet repasse en_attente)
 - `GET /sujets?statut=en_attente` (responsable)
 - `PATCH /sujets/:id/decision` {decision, motif} (responsable)
 - `GET /catalogue?specialite=&domaine=&encadrant=&q=`

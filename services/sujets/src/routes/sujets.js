@@ -39,3 +39,45 @@ sujetsRouter.post('/sujets', verifierToken, async (req, res) => {
   );
   res.status(201).json(rows[0]);
 });
+
+// les sujets du prof connecte (UNI-17)
+sujetsRouter.get('/sujets/mes', verifierToken, async (req, res) => {
+  if (!req.user.roles.includes('enseignant')) {
+    return res.status(403).json({ erreur: 'Réservé aux enseignants' });
+  }
+
+  const { rows } = await pool.query(
+    `SELECT ${COLONNES} FROM sujets WHERE enseignant_id = $1 ORDER BY id DESC`,
+    [req.user.id]
+  );
+  res.json(rows);
+});
+
+// modifier un de ses sujets (UNI-17)
+sujetsRouter.patch('/sujets/:id', verifierToken, async (req, res) => {
+  // si l'id est pas un nombre la requete sql plante
+  if (!/^\d{1,9}$/.test(req.params.id)) return res.status(404).json({ erreur: 'Sujet introuvable' });
+
+  const { rows: [ancien] } = await pool.query(`SELECT ${COLONNES} FROM sujets WHERE id = $1`, [req.params.id]);
+  if (!ancien) return res.status(404).json({ erreur: 'Sujet introuvable' });
+  if (ancien.enseignantId !== req.user.id) {
+    return res.status(403).json({ erreur: 'Tu peux modifier seulement tes sujets' });
+  }
+
+  // on garde les anciennes valeurs pour les champs pas envoyes
+  const sujet = { ...ancien, ...req.body };
+  const erreur = trouverErreur(sujet);
+  if (erreur) return res.status(400).json({ erreur });
+
+  // le sujet repasse en attente pour que le responsable le revoie
+  const { rows } = await pool.query(
+    `UPDATE sujets
+     SET titre = $1, description = $2, specialite = $3, domaine = $4,
+         statut = 'en_attente', motif_refus = NULL, decide_par = NULL, decide_le = NULL
+     WHERE id = $5 AND statut <> 'attribue'
+     RETURNING ${COLONNES}`,
+    [sujet.titre.trim(), sujet.description.trim(), sujet.specialite.trim(), sujet.domaine.trim(), ancien.id]
+  );
+  if (rows.length === 0) return res.status(409).json({ erreur: 'Ce sujet est déjà attribué, on ne peut plus le modifier' });
+  res.json(rows[0]);
+});
