@@ -13,7 +13,7 @@ Rôles : etudiant, enseignant, encadrant, responsable, jury, admin
 - `GET /auth/me` -> user
 - `GET /users/me` -> user
 - `PATCH /users/me` {nom, prenom, specialite} -> user
-- `GET /users?role=` (admin, responsable, et étudiant pour chercher un binôme)
+- `GET /users?role=` -> [user] (admin, responsable, et étudiant avec role=etudiant pour chercher un binôme)
 - `POST /users` {nom, prenom, email, motDePasse, roles, specialite} (admin)
 - `PATCH /users/:id` (admin)
 - `PATCH /users/:id/actif` {actif} (admin)
@@ -34,9 +34,11 @@ Sujets
 statut : en_attente, accepte, refuse, attribue
 
 Binômes
-- `POST /binomes` {etudiantId}
-- `GET /binomes/moi`
-- `PATCH /binomes/:id/reponse` {reponse}
+- `POST /binomes` {etudiantId} -> binome en_attente (étudiant, 409 si l'un des deux a déjà un binôme)
+- `GET /binomes/moi` (étudiant) -> {binome, recues, envoyees}, binome null sans binôme actif
+- `PATCH /binomes/:id/reponse` {reponse} (étudiant invité, reponse = accepte ou refuse, accepter refuse les autres invitations des deux étudiants)
+
+binome : {id, etudiant1Id, etudiant2Id, statut, date}, etudiant1 est celui qui invite
 
 statut : en_attente, actif, refuse
 

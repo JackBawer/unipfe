@@ -17,4 +17,17 @@ export async function initializeSujetsSchema() {
       cree_le TIMESTAMPTZ NOT NULL DEFAULT now()
     )
   `);
+
+  // une invitation est un binome en_attente, il devient actif quand etudiant2 accepte (UNI-20)
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS binomes (
+      id SERIAL PRIMARY KEY,
+      etudiant1_id UUID NOT NULL,
+      etudiant2_id UUID NOT NULL,
+      statut VARCHAR(20) NOT NULL DEFAULT 'en_attente',
+      cree_le TIMESTAMPTZ NOT NULL DEFAULT now(),
+      repondu_le TIMESTAMPTZ,
+      CHECK (etudiant1_id <> etudiant2_id)
+    )
+  `);
 }
