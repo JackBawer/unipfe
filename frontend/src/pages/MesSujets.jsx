@@ -84,7 +84,7 @@ export default function MesSujets() {
       <form className="carte" onSubmit={envoyer}>
         <h2>{enModif ? 'Modifier le sujet' : 'Proposer un sujet'}</h2>
         {enModif?.statut === 'accepte' && (
-          <Message>Ce sujet est déjà accepté. Si tu le modifies, il repasse en attente.</Message>
+          <Message>Ce sujet est déjà accepté. En cas de modification, il repasse en attente.</Message>
         )}
         <Champ label="Titre" valeur={sujet.titre} onChange={changer('titre')} maxLength={200} required />
         <Champ label="Description" valeur={sujet.description} onChange={changer('description')} multiligne required />
@@ -97,7 +97,7 @@ export default function MesSujets() {
       </form>
 
       <h2>Mes propositions</h2>
-      {sujets && <Tableau colonnes={colonnes} lignes={sujets} vide="Tu n'as pas encore proposé de sujet." />}
+      {sujets && <Tableau colonnes={colonnes} lignes={sujets} vide="Aucun sujet proposé pour le moment." />}
     </>
   );
 }
