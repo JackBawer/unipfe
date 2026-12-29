@@ -61,7 +61,7 @@ sujetsRouter.patch('/sujets/:id', verifierToken, async (req, res) => {
   const { rows: [ancien] } = await pool.query(`SELECT ${COLONNES} FROM sujets WHERE id = $1`, [req.params.id]);
   if (!ancien) return res.status(404).json({ erreur: 'Sujet introuvable' });
   if (ancien.enseignantId !== req.user.id) {
-    return res.status(403).json({ erreur: 'Tu peux modifier seulement tes sujets' });
+    return res.status(403).json({ erreur: 'Vous ne pouvez modifier que vos propres sujets' });
   }
 
   // on garde les anciennes valeurs pour les champs pas envoyes
@@ -80,4 +80,50 @@ sujetsRouter.patch('/sujets/:id', verifierToken, async (req, res) => {
   );
   if (rows.length === 0) return res.status(409).json({ erreur: 'Ce sujet est déjà attribué, on ne peut plus le modifier' });
   res.json(rows[0]);
+});
+
+// la liste des sujets pour le responsable
+sujetsRouter.get('/sujets', verifierToken, async (req, res) => {
+  if (!req.user.roles.includes('responsable')) {
+    return res.status(403).json({ erreur: 'Réservé au responsable' });
+  }
+
+  // sans statut dans l'url on renvoie tous les sujets
+  const { rows } = await pool.query(
+    `SELECT ${COLONNES} FROM sujets WHERE $1::text IS NULL OR statut = $1 ORDER BY id`,
+    [req.query.statut || null]
+  );
+  res.json(rows);
+});
+
+// accepter ou refuser un sujet (UNI-18)
+sujetsRouter.patch('/sujets/:id/decision', verifierToken, async (req, res) => {
+  if (!req.user.roles.includes('responsable')) {
+    return res.status(403).json({ erreur: 'Réservé au responsable' });
+  }
+  if (!/^\d{1,9}$/.test(req.params.id)) return res.status(404).json({ erreur: 'Sujet introuvable' });
+
+  const { decision, motif } = req.body || {};
+  if (decision !== 'accepte' && decision !== 'refuse') {
+    return res.status(400).json({ erreur: 'La décision doit être accepte ou refuse' });
+  }
+  // le motif est obligatoire pour que le prof sache quoi corriger
+  if (decision === 'refuse' && (typeof motif !== 'string' || !motif.trim())) {
+    return res.status(400).json({ erreur: 'Le motif est obligatoire pour refuser un sujet' });
+  }
+
+  // on change seulement si le sujet est encore en attente
+  const { rows } = await pool.query(
+    `UPDATE sujets
+     SET statut = $1, motif_refus = $2, decide_par = $3, decide_le = now()
+     WHERE id = $4 AND statut = 'en_attente'
+     RETURNING ${COLONNES}`,
+    [decision, decision === 'refuse' ? motif.trim() : null, req.user.id, req.params.id]
+  );
+  if (rows.length > 0) return res.json(rows[0]);
+
+  // rien n'a change : soit le sujet existe pas, soit il a deja une decision
+  const { rowCount } = await pool.query('SELECT 1 FROM sujets WHERE id = $1', [req.params.id]);
+  if (rowCount === 0) return res.status(404).json({ erreur: 'Sujet introuvable' });
+  res.status(409).json({ erreur: "Ce sujet n'est plus en attente" });
 });

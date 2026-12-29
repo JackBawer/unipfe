@@ -27,7 +27,7 @@ Sujets
 - `GET /sujets/mes` (enseignant)
 - `PATCH /sujets/:id` (enseignant, seulement les siens, le sujet repasse en_attente)
 - `GET /sujets?statut=en_attente` (responsable)
-- `PATCH /sujets/:id/decision` {decision, motif} (responsable)
+- `PATCH /sujets/:id/decision` {decision, motif} (responsable, decision = accepte ou refuse, motif obligatoire si refuse)
 - `GET /catalogue?specialite=&domaine=&encadrant=&q=`
 - `GET /sujets/:id`
 
