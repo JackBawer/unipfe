@@ -1,5 +1,6 @@
 import express from 'express';
 import { pool } from '../db.js';
+import { etudiantSeulement } from '../middleware/etudiantSeulement.js';
 import { verifierToken } from '../middleware/verifierToken.js';
 
 export const binomesRouter = express.Router();
@@ -10,11 +11,6 @@ const USERS_URL = process.env.USERS_URL || 'http://localhost:4001';
 const COLONNES = `id, etudiant1_id AS "etudiant1Id", etudiant2_id AS "etudiant2Id", statut, cree_le AS "date"`;
 
 const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
-
-function etudiantSeulement(req, res, next) {
-  if (!req.user.roles.includes('etudiant')) return res.status(403).json({ erreur: 'Réservé aux étudiants' });
-  next();
-}
 
 // Une seule modification des binomes a la fois. Sans ca, deux reponses envoyees
 // en meme temps pourraient mettre un etudiant dans deux binomes (RG-03).

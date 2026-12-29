@@ -28,7 +28,7 @@ Sujets
 - `PATCH /sujets/:id` (enseignant, seulement les siens, le sujet repasse en_attente)
 - `GET /sujets?statut=en_attente` (responsable)
 - `PATCH /sujets/:id/decision` {decision, motif} (responsable, decision = accepte ou refuse, motif obligatoire si refuse)
-- `GET /catalogue?specialite=&domaine=&encadrant=&q=`
+- `GET /catalogue?specialite=&domaine=&encadrant=&q=` -> [sujet] acceptés (tous les connectés, filtres pas encore faits : UNI-19)
 - `GET /sujets/:id`
 
 statut : en_attente, accepte, refuse, attribue
@@ -43,7 +43,7 @@ binome : {id, etudiant1Id, etudiant2Id, statut, date}, etudiant1 est celui qui i
 statut : en_attente, actif, refuse
 
 Candidatures
-- `POST /candidatures` {sujetId} (étudiant)
+- `POST /candidatures` {sujetId} -> {id, binomeId, sujetId, date, statut, motif} (étudiant avec un binôme actif, 409 si déjà postulé ou sujet déjà pris)
 - `GET /candidatures/mes` (étudiant) -> {binomeId, candidatures: [{id, sujetId, sujetTitre, date, statut, motif}]}, binomeId null sans binôme
 - `GET /candidatures?statut=` (responsable)
 - `PATCH /candidatures/:id/decision` {decision, motif} (responsable)

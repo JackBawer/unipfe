@@ -30,4 +30,21 @@ export async function initializeSujetsSchema() {
       CHECK (etudiant1_id <> etudiant2_id)
     )
   `);
+
+  // un binome postule une seule fois au meme sujet (UNI-21)
+  // motif, decide_par et decide_le servent a la decision du responsable (UNI-22)
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS candidatures (
+      id SERIAL PRIMARY KEY,
+      binome_id INTEGER NOT NULL REFERENCES binomes (id),
+      sujet_id INTEGER NOT NULL REFERENCES sujets (id),
+      depose_par UUID NOT NULL,
+      statut VARCHAR(20) NOT NULL DEFAULT 'en_attente',
+      motif TEXT,
+      decide_par UUID,
+      decide_le TIMESTAMPTZ,
+      cree_le TIMESTAMPTZ NOT NULL DEFAULT now(),
+      UNIQUE (binome_id, sujet_id)
+    )
+  `);
 }

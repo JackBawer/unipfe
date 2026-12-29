@@ -96,6 +96,12 @@ sujetsRouter.get('/sujets', verifierToken, async (req, res) => {
   res.json(rows);
 });
 
+// les sujets acceptes, visibles par tous les connectes (UNI-21, les filtres arrivent avec UNI-19)
+sujetsRouter.get('/catalogue', verifierToken, async (_req, res) => {
+  const { rows } = await pool.query(`SELECT ${COLONNES} FROM sujets WHERE statut = 'accepte' ORDER BY id DESC`);
+  res.json(rows);
+});
+
 // accepter ou refuser un sujet (UNI-18)
 sujetsRouter.patch('/sujets/:id/decision', verifierToken, async (req, res) => {
   if (!req.user.roles.includes('responsable')) {

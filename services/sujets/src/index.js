@@ -3,6 +3,7 @@ import express from 'express';
 import { pool } from './db.js';
 import { initializeSujetsSchema } from './schema.js';
 import { binomesRouter } from './routes/binomes.js';
+import { candidaturesRouter } from './routes/candidatures.js';
 import { sujetsRouter } from './routes/sujets.js';
 
 const app = express();
@@ -20,6 +21,7 @@ app.use((req, _res, next) => {
 
 app.use(sujetsRouter);
 app.use(binomesRouter);
+app.use(candidaturesRouter);
 
 app.get('/health', async (_req, res) => {
   try {
