@@ -28,7 +28,7 @@ Sujets
 - `PATCH /sujets/:id` (enseignant, seulement les siens, le sujet repasse en_attente)
 - `GET /sujets?statut=en_attente` (responsable)
 - `PATCH /sujets/:id/decision` {decision, motif} (responsable, decision = accepte ou refuse, motif obligatoire si refuse)
-- `GET /catalogue?specialite=&domaine=&encadrant=&q=`
+- `GET /catalogue?q=&specialite=&domaine=` -> [sujet] acceptés (tous les connectés, q cherche dans le titre et la description, filtre encadrant pas encore fait)
 - `GET /sujets/:id`
 
 statut : en_attente, accepte, refuse, attribue
