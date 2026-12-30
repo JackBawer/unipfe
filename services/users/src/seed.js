@@ -7,6 +7,8 @@ const testAccounts = [
   ['Responsable', 'PFE', 'responsable@unipfe.dz', 'responsable123', ['responsable']],
   ['Omar', 'Encadrant', 'encadrant@unipfe.dz', 'encadrant123', ['enseignant', 'encadrant']],
   ['Sara', 'Étudiante', 'etudiante@unipfe.dz', 'etudiante123', ['etudiant']],
+  ['Amine', 'Étudiant', 'etudiant2@unipfe.dz', 'etudiant123', ['etudiant']],
+  ['Lina', 'Étudiante', 'etudiante3@unipfe.dz', 'etudiante123', ['etudiant']],
   ['Yacine', 'Jury', 'jury@unipfe.dz', 'jury123', ['jury']]
 ];
 

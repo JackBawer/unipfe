@@ -42,6 +42,7 @@ services:
     environment:
       - DATABASE_URL=postgresql://unipfe:unipfe@sujets-db:5432/sujets_db
       - PORT=4002
+      - USERS_URL=http://users:4001
     depends_on:
       sujets-db:
         condition: service_healthy
