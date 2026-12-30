@@ -49,4 +49,15 @@ export async function initializeSujetsSchema() {
       UNIQUE (binome_id, sujet_id)
     )
   `);
+
+  // l'encadrant d'une candidature acceptee (UNI-23)
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS affectations (
+      id SERIAL PRIMARY KEY,
+      candidature_id INTEGER NOT NULL UNIQUE REFERENCES candidatures (id),
+      encadrant_id UUID NOT NULL,
+      affecte_par UUID NOT NULL,
+      cree_le TIMESTAMPTZ NOT NULL DEFAULT now()
+    )
+  `);
 }

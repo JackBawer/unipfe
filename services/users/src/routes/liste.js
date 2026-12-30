@@ -16,7 +16,7 @@ listeRouter.get('/users', verifierToken, async (req, res) => {
 
   // les comptes désactivés sont visibles seulement par l'admin et le responsable
   const { rows } = await pool.query(
-    `SELECT id, nom, prenom, email, roles, specialite FROM users
+    `SELECT id, nom, prenom, email, roles, specialite, actif FROM users
      WHERE ($1::text IS NULL OR $1 = ANY(roles)) AND (actif OR $2)
      ORDER BY nom, prenom`,
     [role || null, gestion]

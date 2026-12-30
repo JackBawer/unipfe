@@ -11,6 +11,7 @@ export const PAGES = [
   { chemin: '/jurys/mes', titre: 'Mes jurys', roles: ['jury'], fichier: 'MesJurys', ticket: 'UNI-34' },
   { chemin: '/sujets/a-valider', titre: 'Sujets à valider', roles: ['responsable'], fichier: 'SujetsAValider', ticket: 'UNI-18' },
   { chemin: '/candidatures', titre: 'Candidatures', roles: ['responsable'], fichier: 'Candidatures', ticket: 'UNI-22' },
+  { chemin: '/affectations', titre: 'Affectations', roles: ['responsable'], fichier: 'Affectations', ticket: 'UNI-23' },
   { chemin: '/conflits', titre: 'Conflits', roles: ['responsable'], fichier: 'Conflits', ticket: 'UNI-36' },
   { chemin: '/dossiers', titre: 'Dossiers à vérifier', roles: ['responsable'], fichier: 'Dossiers', ticket: 'UNI-31' },
   { chemin: '/soutenances', titre: 'Soutenances', roles: ['responsable'], fichier: 'Soutenances', ticket: 'UNI-32' },
