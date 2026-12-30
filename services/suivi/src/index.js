@@ -7,14 +7,6 @@ const app = express();
 app.use(cors({ origin: true, credentials: true }));
 app.use(express.json());
 
-app.use((req, _res, next) => {
-  req.user = {
-    id: req.headers['x-user-id'] || null,
-    roles: String(req.headers['x-user-roles'] || '').split(',').filter(Boolean)
-  };
-  next();
-});
-
 app.get('/health', async (_req, res) => {
   try {
     await pool.query('SELECT 1');
