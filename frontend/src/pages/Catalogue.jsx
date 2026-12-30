@@ -1,21 +1,23 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { appeler } from '../api.js';
-import { Badge, Bouton, Carte, FenetreConfirmation, Message } from '../components';
+import { Badge, Bouton, Carte, Champ, FenetreConfirmation, Message } from '../components';
 
-// voir les sujets acceptes et postuler avec son binome (UNI-21)
-// la recherche et les filtres arrivent avec UNI-19
+const VIDE = { q: '', specialite: '', domaine: '' };
+
+// les sujets acceptes, avec recherche et filtres (UNI-19), et postuler avec son binome (UNI-21)
 export default function Catalogue() {
   const [sujets, setSujets] = useState(null);
   const [mes, setMes] = useState(null); // { binomeId, candidatures }
   const [choisi, setChoisi] = useState(null); // le sujet auquel on postule, null = fenetre fermee
+  const [filtres, setFiltres] = useState(VIDE);
   const [message, setMessage] = useState(null);
   const [chargement, setChargement] = useState(false);
 
-  async function charger() {
+  async function charger(f = filtres) {
     try {
       const [liste, candidatures] = await Promise.all([
-        appeler('sujets', '/catalogue'),
+        appeler('sujets', `/catalogue?${new URLSearchParams(f)}`),
         appeler('sujets', '/candidatures/mes'),
       ]);
       setSujets(liste);
@@ -26,6 +28,16 @@ export default function Catalogue() {
   }
 
   useEffect(() => { charger(); }, []);
+
+  const changer = (champ) => (valeur) => setFiltres({ ...filtres, [champ]: valeur });
+
+  async function rechercher(f) {
+    setMessage(null);
+    setFiltres(f);
+    setChargement(true);
+    await charger(f);
+    setChargement(false);
+  }
 
   async function postuler() {
     setMessage(null);
@@ -42,38 +54,41 @@ export default function Catalogue() {
     window.scrollTo(0, 0); // le message est en haut
   }
 
-  const alerte = message && <Message type={message.type}>{message.texte}</Message>;
-  if (!sujets) return alerte || <p>Chargement…</p>;
+  const sansBinome = mes !== null && mes.binomeId === null;
+  const aUnSujet = mes !== null && mes.candidatures.some((c) => c.statut === 'acceptee');
 
-  const aUnSujet = mes.candidatures.some((c) => c.statut === 'acceptee');
-  const peutPostuler = mes.binomeId !== null && !aUnSujet;
+  // le bouton Postuler, ou le statut si le binome a deja postule
+  function action(sujet) {
+    const candidature = mes.candidatures.find((c) => c.sujetId === sujet.id);
+    if (candidature) return <span className="rangee">Ta candidature : <Badge statut={candidature.statut} /></span>;
+    return <Bouton disabled={sansBinome || aUnSujet || chargement} onClick={() => setChoisi(sujet)}>Postuler</Bouton>;
+  }
 
   return (
     <>
-      {alerte}
-      {mes.binomeId === null && (
-        <Message>Il faut un binôme pour postuler. <Link to="/binome">Créer mon binôme</Link></Message>
-      )}
+      {message && <Message type={message.type}>{message.texte}</Message>}
+      {sansBinome && <Message>Il faut un binôme pour postuler. <Link to="/binome">Créer mon binôme</Link></Message>}
       {aUnSujet && <Message>Ton binôme a déjà un sujet.</Message>}
 
-      {sujets.length === 0 && <p className="vide">Aucun sujet au catalogue pour le moment.</p>}
-      {sujets.map((s) => {
-        const candidature = mes.candidatures.find((c) => c.sujetId === s.id);
-        return (
-          <Carte
-            key={s.id}
-            titre={s.titre}
-            actions={candidature ? (
-              <span className="rangee">Ta candidature : <Badge statut={candidature.statut} /></span>
-            ) : (
-              <Bouton disabled={!peutPostuler || chargement} onClick={() => setChoisi(s)}>Postuler</Bouton>
-            )}
-          >
-            <p>{s.description}</p>
-            <p className="motif">Spécialité : {s.specialite}<br />Domaine : {s.domaine}</p>
-          </Carte>
-        );
-      })}
+      <form className="carte" onSubmit={(e) => { e.preventDefault(); rechercher(filtres); }}>
+        <div className="filtres">
+          <Champ label="Mot-clé" valeur={filtres.q} onChange={changer('q')} />
+          <Champ label="Spécialité" valeur={filtres.specialite} onChange={changer('specialite')} />
+          <Champ label="Domaine" valeur={filtres.domaine} onChange={changer('domaine')} />
+        </div>
+        <div className="actions">
+          <Bouton variante="secondaire" disabled={chargement} onClick={() => rechercher(VIDE)}>Effacer</Bouton>
+          <Bouton type="submit" chargement={chargement}>Rechercher</Bouton>
+        </div>
+      </form>
+
+      {sujets?.length === 0 && <p className="vide">Aucun sujet trouvé.</p>}
+      {sujets?.map((s) => (
+        <Carte key={s.id} titre={s.titre} actions={action(s)}>
+          <p>{s.description}</p>
+          <p className="motif">Spécialité : {s.specialite}<br />Domaine : {s.domaine}</p>
+        </Carte>
+      ))}
 
       <FenetreConfirmation
         ouverte={choisi !== null}

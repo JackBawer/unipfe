@@ -108,6 +108,7 @@ a { color: var(--principale); }
 .infos { display: grid; grid-template-columns: 8rem 1fr; gap: 0.625rem 1rem; margin: 0; }
 .infos dt { color: var(--texte-doux); }
 .infos dd { margin: 0; overflow-wrap: anywhere; }
+.filtres { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: 0 1rem; }
 .raccourcis { margin: 0; padding-left: 1.25rem; line-height: 2; }
 
 /* Telephone */

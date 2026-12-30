@@ -96,9 +96,24 @@ sujetsRouter.get('/sujets', verifierToken, async (req, res) => {
   res.json(rows);
 });
 
-// les sujets acceptes, visibles par tous les connectes (UNI-21, les filtres arrivent avec UNI-19)
-sujetsRouter.get('/catalogue', verifierToken, async (_req, res) => {
-  const { rows } = await pool.query(`SELECT ${COLONNES} FROM sujets WHERE statut = 'accepte' ORDER BY id DESC`);
+// pour chercher un bout de mot
+function contient(texte) {
+  return `%${String(texte || '').trim().replace(/[\\%_]/g, '\\$&')}%`;
+}
+
+// les sujets acceptes, avec recherche et filtres (UNI-19)
+sujetsRouter.get('/catalogue', verifierToken, async (req, res) => {
+  const { q, specialite, domaine } = req.query;
+
+  const { rows } = await pool.query(
+    `SELECT ${COLONNES} FROM sujets
+     WHERE statut = 'accepte'
+       AND (unaccent(titre) ILIKE unaccent($1) OR unaccent(description) ILIKE unaccent($1))
+       AND unaccent(specialite) ILIKE unaccent($2)
+       AND unaccent(domaine) ILIKE unaccent($3)
+     ORDER BY id DESC`,
+    [contient(q), contient(specialite), contient(domaine)]
+  );
   res.json(rows);
 });
 

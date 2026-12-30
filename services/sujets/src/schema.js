@@ -2,6 +2,8 @@ import { pool } from './db.js';
 
 // cree la table au lancement si elle existe pas encore
 export async function initializeSujetsSchema() {
+  // pour chercher sans les accents dans le catalogue (UNI-19)
+  await pool.query('CREATE EXTENSION IF NOT EXISTS unaccent');
   await pool.query(`
     CREATE TABLE IF NOT EXISTS sujets (
       id SERIAL PRIMARY KEY,
