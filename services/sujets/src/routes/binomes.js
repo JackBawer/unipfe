@@ -2,6 +2,7 @@ import express from 'express';
 import { pool } from '../db.js';
 import { etudiantSeulement } from '../middleware/etudiantSeulement.js';
 import { verifierToken } from '../middleware/verifierToken.js';
+import { modifierTable, refus } from '../transaction.js';
 
 export const binomesRouter = express.Router();
 
@@ -11,28 +12,6 @@ const USERS_URL = process.env.USERS_URL || 'http://localhost:4001';
 const COLONNES = `id, etudiant1_id AS "etudiant1Id", etudiant2_id AS "etudiant2Id", statut, cree_le AS "date"`;
 
 const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
-
-// Une seule modification des binomes a la fois. Sans ca, deux reponses envoyees
-// en meme temps pourraient mettre un etudiant dans deux binomes (RG-03).
-// action renvoie { code, corps } : la reponse a envoyer.
-async function modifierBinomes(res, action) {
-  const client = await pool.connect();
-  let resultat;
-  try {
-    await client.query('BEGIN');
-    await client.query('LOCK TABLE binomes IN SHARE ROW EXCLUSIVE MODE');
-    resultat = await action(client);
-    await client.query('COMMIT');
-  } catch (error) {
-    await client.query('ROLLBACK').catch(() => {});
-    throw error;
-  } finally {
-    client.release();
-  }
-  res.status(resultat.code).json(resultat.corps);
-}
-
-const refus = (code, erreur) => ({ code, corps: { erreur } });
 
 // inviter un etudiant (UNI-20)
 binomesRouter.post('/binomes', verifierToken, etudiantSeulement, async (req, res) => {
@@ -56,7 +35,7 @@ binomesRouter.post('/binomes', verifierToken, etudiantSeulement, async (req, res
   }
   if (!etudiants.some((e) => e.id === invite)) return res.status(404).json({ erreur: 'Étudiant introuvable' });
 
-  await modifierBinomes(res, async (client) => {
+  await modifierTable(res, 'binomes', async (client) => {
     // les binomes actifs de l'un ou l'autre, et les invitations entre les deux
     const { rows } = await client.query(
       `SELECT ${COLONNES} FROM binomes
@@ -99,7 +78,7 @@ binomesRouter.patch('/binomes/:id/reponse', verifierToken, etudiantSeulement, as
     return res.status(400).json({ erreur: 'La réponse doit être accepte ou refuse' });
   }
 
-  await modifierBinomes(res, async (client) => {
+  await modifierTable(res, 'binomes', async (client) => {
     const { rows: [invitation] } = await client.query(`SELECT ${COLONNES} FROM binomes WHERE id = $1`, [req.params.id]);
     if (!invitation) return refus(404, 'Invitation introuvable');
     if (invitation.etudiant2Id !== req.user.id) return refus(403, "Seul l'étudiant invité peut répondre");
