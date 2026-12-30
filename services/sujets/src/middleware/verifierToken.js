@@ -9,7 +9,11 @@ export function verifierToken(req, res, next) {
   }
 
   try {
-    req.user = jwt.verify(header.slice(7), process.env.JWT_SECRET);
+    const utilisateur = jwt.verify(header.slice(7), process.env.JWT_SECRET);
+    if (!utilisateur.id || !Array.isArray(utilisateur.roles)) {
+      return res.status(401).json({ erreur: 'Token invalide' });
+    }
+    req.user = utilisateur;
     next();
   } catch (_error) {
     res.status(401).json({ erreur: 'Token invalide' });
