@@ -1,11 +1,12 @@
 // UNI-20 : la liste des utilisateurs, un étudiant s'en sert pour chercher un binôme
 import express from 'express';
 import { pool } from '../db.js';
+import { autoriser } from '../middleware/autoriser.js';
 import { verifierToken } from '../middleware/verifierToken.js';
 
 export const listeRouter = express.Router();
 
-listeRouter.get('/users', verifierToken, async (req, res) => {
+listeRouter.get('/users', verifierToken, autoriser('admin', 'responsable', 'etudiant'), async (req, res) => {
   const { role } = req.query;
   const gestion = req.user.roles.includes('admin') || req.user.roles.includes('responsable');
 

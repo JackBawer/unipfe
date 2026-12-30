@@ -1,5 +1,6 @@
 import express from 'express';
 import { pool } from '../db.js';
+import { autoriser } from '../middleware/autoriser.js';
 import { verifierToken } from '../middleware/verifierToken.js';
 
 export const sujetsRouter = express.Router();
@@ -21,11 +22,7 @@ function trouverErreur(sujet) {
 }
 
 // ajouter un sujet (UNI-16)
-sujetsRouter.post('/sujets', verifierToken, async (req, res) => {
-  if (!req.user.roles.includes('enseignant')) {
-    return res.status(403).json({ erreur: 'Seul un enseignant peut proposer un sujet' });
-  }
-
+sujetsRouter.post('/sujets', verifierToken, autoriser('enseignant'), async (req, res) => {
   const sujet = req.body || {};
   const erreur = trouverErreur(sujet);
   if (erreur) return res.status(400).json({ erreur });
@@ -41,11 +38,7 @@ sujetsRouter.post('/sujets', verifierToken, async (req, res) => {
 });
 
 // les sujets du prof connecte (UNI-17)
-sujetsRouter.get('/sujets/mes', verifierToken, async (req, res) => {
-  if (!req.user.roles.includes('enseignant')) {
-    return res.status(403).json({ erreur: 'Réservé aux enseignants' });
-  }
-
+sujetsRouter.get('/sujets/mes', verifierToken, autoriser('enseignant'), async (req, res) => {
   const { rows } = await pool.query(
     `SELECT ${COLONNES} FROM sujets WHERE enseignant_id = $1 ORDER BY id DESC`,
     [req.user.id]
@@ -54,7 +47,7 @@ sujetsRouter.get('/sujets/mes', verifierToken, async (req, res) => {
 });
 
 // modifier un de ses sujets (UNI-17)
-sujetsRouter.patch('/sujets/:id', verifierToken, async (req, res) => {
+sujetsRouter.patch('/sujets/:id', verifierToken, autoriser('enseignant'), async (req, res) => {
   // si l'id est pas un nombre la requete sql plante
   if (!/^\d{1,9}$/.test(req.params.id)) return res.status(404).json({ erreur: 'Sujet introuvable' });
 
@@ -83,11 +76,7 @@ sujetsRouter.patch('/sujets/:id', verifierToken, async (req, res) => {
 });
 
 // la liste des sujets pour le responsable
-sujetsRouter.get('/sujets', verifierToken, async (req, res) => {
-  if (!req.user.roles.includes('responsable')) {
-    return res.status(403).json({ erreur: 'Réservé au responsable' });
-  }
-
+sujetsRouter.get('/sujets', verifierToken, autoriser('responsable'), async (req, res) => {
   // sans statut dans l'url on renvoie tous les sujets
   const { rows } = await pool.query(
     `SELECT ${COLONNES} FROM sujets WHERE $1::text IS NULL OR statut = $1 ORDER BY id`,
@@ -118,10 +107,7 @@ sujetsRouter.get('/catalogue', verifierToken, async (req, res) => {
 });
 
 // accepter ou refuser un sujet (UNI-18)
-sujetsRouter.patch('/sujets/:id/decision', verifierToken, async (req, res) => {
-  if (!req.user.roles.includes('responsable')) {
-    return res.status(403).json({ erreur: 'Réservé au responsable' });
-  }
+sujetsRouter.patch('/sujets/:id/decision', verifierToken, autoriser('responsable'), async (req, res) => {
   if (!/^\d{1,9}$/.test(req.params.id)) return res.status(404).json({ erreur: 'Sujet introuvable' });
 
   const { decision, motif } = req.body || {};
