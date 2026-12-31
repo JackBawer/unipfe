@@ -4,7 +4,7 @@ import { pool } from './db.js';
 import { initializeUsersSchema } from './schema.js';
 import { authRouter } from './routes/auth.js';
 import { profilRouter } from './routes/profil.js';
-import { listeRouter } from './routes/liste.js';
+import { comptesRouter } from './routes/comptes.js';
 
 const app = express();
 
@@ -13,7 +13,7 @@ app.use(express.json());
 
 app.use(authRouter);
 app.use(profilRouter);
-app.use(listeRouter);
+app.use(comptesRouter);
 
 app.get('/health', async (_req, res) => {
   try {
