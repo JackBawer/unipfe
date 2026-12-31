@@ -39,7 +39,7 @@ comptesRouter.get('/users', verifierToken, autoriser('admin', 'responsable', 'et
     );
 
     if (req.user.roles.includes('etudiant') && !gestion) {
-      return res.json(rows.map(({ id, nom, prenom, email }) => ({ id, nom, prenom, email })));
+      return res.json(rows.map(({ id, nom, prenom, email, specialite }) => ({ id, nom, prenom, email, specialite })));
     }
 
     res.json(rows);
