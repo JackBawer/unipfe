@@ -86,6 +86,20 @@ comptesRouter.patch('/users/:id/actif', verifierToken, autoriser('admin'), async
       return res.status(400).json({ erreur: 'Le champ actif doit être vrai ou faux' });
     }
 
+    if (req.body.actif === false) {
+      if (req.user.id === req.params.id) {
+        return res.status(409).json({ erreur: 'Vous ne pouvez pas désactiver votre propre compte' });
+      }
+
+      // Un admin ne doit pas pouvoir laisser le système sans aucun administrateur actif.
+      const { rows: admins } = await pool.query(
+        `SELECT id FROM users WHERE actif AND 'admin' = ANY(roles)`
+      );
+      if (admins.length === 1 && admins[0].id === req.params.id) {
+        return res.status(409).json({ erreur: 'Impossible de désactiver le dernier administrateur actif' });
+      }
+    }
+
     const { rows } = await pool.query(
       `UPDATE users SET actif = $1 WHERE id = $2 RETURNING ${COLONNES}`,
       [req.body.actif, req.params.id]
@@ -124,6 +138,15 @@ comptesRouter.patch('/users/:id', verifierToken, autoriser('admin'), async (req,
 
     if (fields.specialite !== undefined && fields.specialite !== null && typeof fields.specialite !== 'string') {
       return res.status(400).json({ erreur: 'La spécialité doit être du texte' });
+    }
+
+    if (fields.roles !== undefined && !fields.roles.includes('admin')) {
+      const { rows: admins } = await pool.query(
+        `SELECT id FROM users WHERE actif AND 'admin' = ANY(roles)`
+      );
+      if (admins.length === 1 && admins[0].id === req.params.id) {
+        return res.status(409).json({ erreur: 'Impossible de retirer le rôle admin au dernier administrateur actif' });
+      }
     }
 
     const specialite = fields.specialite === undefined ? undefined : (String(fields.specialite).trim() || null);
