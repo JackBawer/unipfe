@@ -43,6 +43,7 @@ services:
       - DATABASE_URL=postgresql://unipfe:unipfe@sujets-db:5432/sujets_db
       - PORT=4002
       - USERS_URL=http://users:4001
+      - SUIVI_URL=http://suivi:4003
     depends_on:
       sujets-db:
         condition: service_healthy

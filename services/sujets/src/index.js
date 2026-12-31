@@ -2,6 +2,7 @@ import cors from 'cors';
 import express from 'express';
 import { pool } from './db.js';
 import { initializeSujetsSchema } from './schema.js';
+import { affectationsRouter } from './routes/affectations.js';
 import { binomesRouter } from './routes/binomes.js';
 import { candidaturesRouter } from './routes/candidatures.js';
 import { sujetsRouter } from './routes/sujets.js';
@@ -14,6 +15,7 @@ app.use(express.json());
 app.use(sujetsRouter);
 app.use(binomesRouter);
 app.use(candidaturesRouter);
+app.use(affectationsRouter);
 
 app.get('/health', async (_req, res) => {
   try {

@@ -1,6 +1,8 @@
 import cors from 'cors';
 import express from 'express';
 import { pool } from './db.js';
+import { initializeSuiviSchema } from './schema.js';
+import { pfesRouter } from './routes/pfes.js';
 
 const app = express();
 
@@ -16,6 +18,8 @@ app.get('/health', async (_req, res) => {
   }
 });
 
+app.use(pfesRouter);
+
 app.use((_req, res) => res.status(404).json({ erreur: 'Route inexistante' }));
 
 app.use((err, _req, res, _next) => {
@@ -26,4 +30,7 @@ app.use((err, _req, res, _next) => {
 });
 
 const port = process.env.PORT || 4003;
-app.listen(port, '0.0.0.0', () => console.log(`Suivi service listening on ${port}`));
+
+initializeSuiviSchema()
+  .catch((error) => console.error('Impossible de créer les tables :', error.message))
+  .then(() => app.listen(port, '0.0.0.0', () => console.log(`Suivi service listening on ${port}`)));

@@ -2,11 +2,10 @@ import express from 'express';
 import { pool } from '../db.js';
 import { etudiantSeulement } from '../middleware/etudiantSeulement.js';
 import { verifierToken } from '../middleware/verifierToken.js';
+import { listerUtilisateurs } from '../services.js';
 import { modifierTable, refus } from '../transaction.js';
 
 export const binomesRouter = express.Router();
-
-const USERS_URL = process.env.USERS_URL || 'http://localhost:4001';
 
 // etudiant1 = celui qui invite, etudiant2 = celui qui est invite
 const COLONNES = `id, etudiant1_id AS "etudiant1Id", etudiant2_id AS "etudiant2Id", statut, cree_le AS "date"`;
@@ -21,18 +20,8 @@ binomesRouter.post('/binomes', verifierToken, etudiantSeulement, async (req, res
   if (invite === moi) return res.status(400).json({ erreur: "Impossible de s'inviter soi-même" });
 
   // les comptes sont dans le service users : on lui demande si c'est bien un etudiant
-  let etudiants;
-  try {
-    const reponse = await fetch(`${USERS_URL}/users?role=etudiant`, {
-      headers: { Authorization: req.headers.authorization },
-      signal: AbortSignal.timeout(5000)
-    });
-    if (!reponse.ok) throw new Error(`code ${reponse.status}`);
-    etudiants = await reponse.json();
-  } catch (error) {
-    console.error('Service users :', error.message);
-    return res.status(503).json({ erreur: 'Le service users ne répond pas. Réessaie dans un instant.' });
-  }
+  const etudiants = await listerUtilisateurs(req, 'etudiant');
+  if (!etudiants) return res.status(503).json({ erreur: 'Le service users ne répond pas. Réessaie dans un instant.' });
   if (!etudiants.some((e) => e.id === invite)) return res.status(404).json({ erreur: 'Étudiant introuvable' });
 
   await modifierTable(res, 'binomes', async (client) => {

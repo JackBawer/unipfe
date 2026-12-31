@@ -13,7 +13,7 @@ Rôles : etudiant, enseignant, encadrant, responsable, jury, admin
 - `GET /auth/me` -> user
 - `GET /users/me` -> user
 - `PATCH /users/me` {nom, prenom, specialite} -> user
-- `GET /users?role=` -> [user] (admin, responsable, et étudiant avec role=etudiant pour chercher un binôme)
+- `GET /users?role=` -> [user avec actif] (admin, responsable, et étudiant avec role=etudiant pour chercher un binôme)
 - `POST /users` {nom, prenom, email, motDePasse, roles, specialite} (admin)
 - `PATCH /users/:id` (admin)
 - `PATCH /users/:id/actif` {actif} (admin)
@@ -45,15 +45,15 @@ statut : en_attente, actif, refuse
 Candidatures
 - `POST /candidatures` {sujetId} -> {id, binomeId, sujetId, date, statut, motif} (étudiant avec un binôme actif, 409 si déjà postulé ou sujet déjà pris)
 - `GET /candidatures/mes` (étudiant) -> {binomeId, candidatures: [{id, sujetId, sujetTitre, date, statut, motif}]}, binomeId null sans binôme
-- `GET /candidatures?statut=` (responsable) -> [{id, binomeId, etudiant1Id, etudiant2Id, sujetId, sujetTitre, date, statut, motif}]
+- `GET /candidatures?statut=` (responsable) -> [{id, binomeId, etudiant1Id, etudiant2Id, sujetId, sujetTitre, enseignantId, date, statut, motif}]
 - `PATCH /candidatures/:id/decision` {decision, motif} (responsable, decision = accepte ou refuse, motif obligatoire si refuse, accepter met le sujet en attribue et ferme les autres candidatures du sujet et du binôme)
-- `POST /affectations` {candidatureId, encadrantId} (responsable)
-- `GET /affectations` (responsable)
+- `POST /affectations` {candidatureId, encadrantId} -> {id, candidatureId, encadrantId, date} (responsable, candidature acceptee, crée le PFE dans le service suivi, 409 si déjà un encadrant)
+- `GET /affectations` (responsable) -> [{id, candidatureId, encadrantId, date, sujetId, sujetTitre, etudiant1Id, etudiant2Id}]
 
 statut : en_attente, acceptee, refusee, close
 
 ## suivi (4003)
 
-- `POST /pfes` {sujetId, titre, etudiant1Id, etudiant2Id, encadrantId} (appelé par le service sujets, avec `x-internal-key`)
+- `POST /pfes` {sujetId, titre, etudiant1Id, etudiant2Id, encadrantId} -> pfe avec son id (appelé par le service sujets, avec `x-internal-key`)
 
 Le reste (livrables, rendez-vous, soutenances, notifications) : on l'ajoute au sprint 2.

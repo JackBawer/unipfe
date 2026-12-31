@@ -68,7 +68,8 @@ candidaturesRouter.get('/candidatures', verifierToken, async (req, res) => {
   // sans statut dans l'url on renvoie toutes les candidatures
   const { rows } = await pool.query(
     `SELECT c.id, c.binome_id AS "binomeId", b.etudiant1_id AS "etudiant1Id", b.etudiant2_id AS "etudiant2Id",
-            c.sujet_id AS "sujetId", s.titre AS "sujetTitre", c.cree_le AS "date", c.statut, c.motif
+            c.sujet_id AS "sujetId", s.titre AS "sujetTitre", s.enseignant_id AS "enseignantId",
+            c.cree_le AS "date", c.statut, c.motif
      FROM candidatures c JOIN binomes b ON b.id = c.binome_id JOIN sujets s ON s.id = c.sujet_id
      WHERE $1::text IS NULL OR c.statut = $1 ORDER BY c.id`,
     [req.query.statut || null]
