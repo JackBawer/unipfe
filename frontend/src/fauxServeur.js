@@ -10,6 +10,11 @@ const comptes = [
   { id: 5, prenom: 'Samir', nom: 'Test', email: 'admin@unipfe.dz', roles: ['admin'], specialite: '' },
 ];
 
+const candidatures = [
+  { id: 1, sujetId: 11, sujetTitre: 'Détection de plagiat dans le code source', date: '2026-12-29T09:10:00Z', statut: 'en_attente', motif: null },
+  { id: 2, sujetId: 12, sujetTitre: 'Suivi de colis en temps réel', date: '2026-12-28T15:30:00Z', statut: 'refusee', motif: 'Sujet réservé à la spécialité Réseaux.' },
+];
+
 const ok = (donnees) => ({ code: 200, donnees });
 const refus = (code, erreur) => ({ code, donnees: { erreur } });
 
@@ -32,6 +37,11 @@ export async function repondre(chemin, methode, corps, token) {
     if (!corps.nom?.trim() || !corps.prenom?.trim()) return refus(400, 'Le nom et le prénom sont obligatoires');
     Object.assign(moi, { nom: corps.nom.trim(), prenom: corps.prenom.trim(), specialite: corps.specialite });
     return ok({ ...moi });
+  }
+
+  if (route === 'GET /candidatures/mes') {
+    if (moi.id === 1) return ok({ binomeId: 7, candidatures });
+    return ok({ binomeId: null, candidatures: [] });
   }
 
   return refus(404, `Route pas encore simulée : ${route}`);
