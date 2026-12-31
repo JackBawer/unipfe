@@ -45,8 +45,8 @@ statut : en_attente, actif, refuse
 Candidatures
 - `POST /candidatures` {sujetId} -> {id, binomeId, sujetId, date, statut, motif} (étudiant avec un binôme actif, 409 si déjà postulé ou sujet déjà pris)
 - `GET /candidatures/mes` (étudiant) -> {binomeId, candidatures: [{id, sujetId, sujetTitre, date, statut, motif}]}, binomeId null sans binôme
-- `GET /candidatures?statut=` (responsable)
-- `PATCH /candidatures/:id/decision` {decision, motif} (responsable)
+- `GET /candidatures?statut=` (responsable) -> [{id, binomeId, etudiant1Id, etudiant2Id, sujetId, sujetTitre, date, statut, motif}]
+- `PATCH /candidatures/:id/decision` {decision, motif} (responsable, decision = accepte ou refuse, motif obligatoire si refuse, accepter met le sujet en attribue et ferme les autres candidatures du sujet et du binôme)
 - `POST /affectations` {candidatureId, encadrantId} (responsable)
 - `GET /affectations` (responsable)
 
