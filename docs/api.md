@@ -15,10 +15,10 @@ Rôles : etudiant, enseignant, encadrant, responsable, jury, admin
 - `PATCH /users/me` {nom, prenom, specialite} -> user
 - `GET /users?role=` -> [user] (admin, responsable, et étudiant avec role=etudiant pour chercher un binôme)
 - `POST /users` {nom, prenom, email, motDePasse, roles, specialite} (admin)
-- `PATCH /users/:id` (admin)
-- `PATCH /users/:id/actif` {actif} (admin)
+- `PATCH /users/:id` (admin, 409 si retrait du rôle admin au dernier administrateur actif)
+- `PATCH /users/:id/actif` {actif} (admin, 409 si désactivation de son propre compte ou du dernier administrateur actif)
 
-user : {id, nom, prenom, email, roles, specialite}, jamais le mot de passe
+user : {id, nom, prenom, email, roles, specialite}, jamais le mot de passe (`actif` en plus sur `/auth/login`, `/auth/me` et les listes admin/responsable ; étudiant sur `/users?role=etudiant` reçoit seulement id, nom, prenom, email)
 
 ## sujets (4002)
 
