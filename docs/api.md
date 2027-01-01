@@ -16,6 +16,7 @@ Rôles : etudiant, enseignant, encadrant, responsable, jury, admin
 - `GET /users?role=` -> [user avec actif] (admin, responsable, et étudiant avec role=etudiant pour chercher un binôme : id, nom, prenom, email, specialite)
 - `POST /users` {nom, prenom, email, motDePasse, roles, specialite} (admin)
 - `PATCH /users/:id` (admin, 409 si retrait du rôle admin au dernier administrateur actif)
+- `POST /users/noms` {ids} -> [{id, nom, prenom}] (tous les connectés, pour afficher les noms quand on a seulement les id)
 - `PATCH /users/:id/actif` {actif} (admin, 409 si désactivation de son propre compte ou du dernier administrateur actif)
 
 user : {id, nom, prenom, email, roles, specialite}, jamais le mot de passe
@@ -55,5 +56,16 @@ statut : en_attente, acceptee, refusee, close
 ## suivi (4003)
 
 - `POST /pfes` {sujetId, titre, etudiant1Id, etudiant2Id, encadrantId} -> pfe avec son id (appelé par le service sujets, avec `x-internal-key`)
+- `GET /pfes` -> [{id, sujetId, titre, etudiant1Id, etudiant2Id, encadrantId, jalons}] (étudiant et encadrant : seulement les siens, responsable : tous)
+
+Jalons (encadrant du PFE seulement)
+- `POST /pfes/:id/jalons` {titre, echeance} -> jalon
+- `PATCH /jalons/:id` {titre, echeance} -> jalon (409 si terminé)
+- `PATCH /jalons/:id/statut` {statut} -> jalon (statut = a_faire ou termine)
+- `DELETE /jalons/:id` -> 204 (409 si terminé)
+
+jalon : {id, titre, echeance, statut, termineLe}, echeance au format AAAA-MM-JJ
+
+statut : a_faire, termine (en retard = a_faire avec une échéance passée, calculé par le frontend)
 
 Le reste (livrables, rendez-vous, soutenances, notifications) : on l'ajoute au sprint 2.

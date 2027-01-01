@@ -2,6 +2,7 @@ import cors from 'cors';
 import express from 'express';
 import { pool } from './db.js';
 import { initializeSuiviSchema } from './schema.js';
+import { jalonsRouter } from './routes/jalons.js';
 import { pfesRouter } from './routes/pfes.js';
 
 const app = express();
@@ -19,6 +20,7 @@ app.get('/health', async (_req, res) => {
 });
 
 app.use(pfesRouter);
+app.use(jalonsRouter);
 
 app.use((_req, res) => res.status(404).json({ erreur: 'Route inexistante' }));
 

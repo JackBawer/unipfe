@@ -1,5 +1,7 @@
 import express from 'express';
 import { pool } from '../db.js';
+import { autoriser } from '../middleware/autoriser.js';
+import { verifierToken } from '../middleware/verifierToken.js';
 
 export const pfesRouter = express.Router();
 
@@ -23,4 +25,21 @@ pfesRouter.post('/pfes', async (req, res) => {
     [sujetId, titre, etudiant1Id, etudiant2Id, encadrantId]
   );
   res.status(201).json(pfe);
+});
+
+// les PFE que j'ai le droit de voir, avec leurs jalons (UNI-25) : tous pour le
+// responsable, sinon seulement ceux que j'encadre ou que je fais
+pfesRouter.get('/pfes', verifierToken, autoriser('etudiant', 'encadrant', 'responsable'), async (req, res) => {
+  const { rows } = await pool.query(
+    `SELECT p.id, p.sujet_id AS "sujetId", p.titre, p.etudiant1_id AS "etudiant1Id", p.etudiant2_id AS "etudiant2Id",
+            p.encadrant_id AS "encadrantId",
+            COALESCE(json_agg(json_build_object(
+              'id', j.id, 'titre', j.titre, 'echeance', j.echeance, 'statut', j.statut, 'termineLe', j.termine_le
+            ) ORDER BY j.echeance, j.id) FILTER (WHERE j.id IS NOT NULL), '[]') AS jalons
+     FROM pfes p LEFT JOIN jalons j ON j.pfe_id = p.id
+     WHERE $1 OR $2 IN (p.encadrant_id, p.etudiant1_id, p.etudiant2_id)
+     GROUP BY p.id ORDER BY p.titre, p.id`,
+    [req.user.roles.includes('responsable'), req.user.id]
+  );
+  res.json(rows);
 });
