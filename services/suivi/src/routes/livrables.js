@@ -31,13 +31,19 @@ function binomeSeulement(req, res, next) {
   next();
 }
 
-// les livrables d'un PFE avec toutes leurs versions, la plus recente en premier (RG-07)
+// les livrables d'un PFE avec toutes leurs versions, la plus recente en premier (RG-07),
+// et les commentaires de chaque version, le plus ancien en premier (UNI-27)
 livrablesRouter.get('/pfes/:id/livrables', verifierToken, autoriser('etudiant', 'encadrant'), membreDuPfe(PFE), async (req, res) => {
   const { rows } = await pool.query(
     `SELECT l.id, l.titre,
             json_agg(json_build_object(
               'id', v.id, 'numero', v.numero, 'nomFichier', v.nom_fichier, 'taille', octet_length(v.contenu),
-              'statut', v.statut, 'deposePar', v.depose_par, 'date', v.depose_le
+              'statut', v.statut, 'deposePar', v.depose_par, 'date', v.depose_le,
+              'commentaires', (
+                SELECT COALESCE(json_agg(json_build_object(
+                  'id', c.id, 'auteurId', c.auteur_id, 'texte', c.texte, 'date', c.cree_le
+                ) ORDER BY c.id), '[]') FROM commentaires c WHERE c.version_id = v.id
+              )
             ) ORDER BY v.numero DESC) AS versions
      FROM livrables l JOIN versions v ON v.livrable_id = l.id
      WHERE l.pfe_id = $1 GROUP BY l.id ORDER BY l.id DESC`,
@@ -91,3 +97,20 @@ livrablesRouter.get('/versions/:id/fichier', verifierToken, autoriser('etudiant'
   // attachment : le navigateur telecharge le fichier, il ne l'ouvre pas dans le site
   res.attachment(version.nom_fichier).set('X-Content-Type-Options', 'nosniff').send(version.contenu);
 });
+
+// commenter une version : l'encadrant donne son avis, le binome peut repondre (UNI-27)
+livrablesRouter.post(
+  '/versions/:id/commentaires', verifierToken, autoriser('etudiant', 'encadrant'), membreDuPfe(PFE_DE_LA_VERSION),
+  async (req, res) => {
+    const { texte } = req.body || {};
+    if (typeof texte !== 'string' || !texte.trim()) return res.status(400).json({ erreur: 'Le commentaire est vide' });
+    if (texte.trim().length > 2000) return res.status(400).json({ erreur: 'Le commentaire est trop long (2000 caractères maximum)' });
+
+    const { rows: [commentaire] } = await pool.query(
+      `INSERT INTO commentaires (version_id, auteur_id, texte) VALUES ($1, $2, $3)
+       RETURNING id, auteur_id AS "auteurId", texte, cree_le AS "date"`,
+      [req.params.id, req.user.id, texte.trim()]
+    );
+    res.status(201).json(commentaire);
+  }
+);

@@ -54,4 +54,15 @@ export async function initializeSuiviSchema() {
       UNIQUE (livrable_id, numero)
     )
   `);
+
+  // un commentaire porte sur une version precise du livrable (UNI-27)
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS commentaires (
+      id SERIAL PRIMARY KEY,
+      version_id INTEGER NOT NULL REFERENCES versions (id),
+      auteur_id UUID NOT NULL,
+      texte TEXT NOT NULL,
+      cree_le TIMESTAMPTZ NOT NULL DEFAULT now()
+    )
+  `);
 }

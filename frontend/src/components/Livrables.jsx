@@ -26,12 +26,34 @@ function erreurDuFichier(fichier) {
   return '';
 }
 
-// Les livrables d'un PFE et toutes leurs versions (UNI-26)
+const dateHeure = (date) => new Date(date).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' });
+
+// Tous les commentaires d'un livrable, du plus ancien au plus recent (UNI-27)
+function Commentaires({ livrable, nomDe }) {
+  const commentaires = livrable.versions
+    .flatMap((v) => v.commentaires.map((c) => ({ ...c, numero: v.numero })))
+    .sort((a, b) => a.id - b.id);
+  if (commentaires.length === 0) return <p className="vide">Aucun commentaire pour le moment.</p>;
+  return (
+    <ul className="commentaires">
+      {commentaires.map((c) => (
+        <li key={c.id}>
+          <strong>{nomDe(c.auteurId)}</strong>{' '}
+          <span className="vide">sur la version {c.numero}, le {dateHeure(c.date)}</span>
+          <p>{c.texte}</p>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+// Les livrables d'un PFE, leurs versions (UNI-26) et leurs commentaires (UNI-27)
 // depot : vrai pour les etudiants du binome, l'encadrant peut seulement consulter
 // nomDe : donne le nom d'une personne a partir de son id
 export default function Livrables({ pfe, depot, nomDe }) {
   const [livrables, setLivrables] = useState(null);
   const [formulaire, setFormulaire] = useState(null); // { livrable, titre, fichier }, livrable null = nouveau, null = ferme
+  const [aCommenter, setACommenter] = useState(null); // { livrable, version, texte }, null = ferme
   const [erreurs, setErreurs] = useState({});
   const [message, setMessage] = useState(null);
   const [chargement, setChargement] = useState(false);
@@ -79,6 +101,28 @@ export default function Livrables({ pfe, depot, nomDe }) {
     setChargement(false);
   }
 
+  // on commente la derniere version affichee
+  function ouvrirCommentaire(livrable) {
+    setErreurs({});
+    setMessage(null);
+    setACommenter({ livrable, version: livrable.versions[0], texte: '' });
+  }
+
+  async function commenter() {
+    const { livrable, version, texte } = aCommenter;
+    if (!texte.trim()) return setErreurs({ texte: 'Le commentaire est vide.' });
+    setChargement(true);
+    try {
+      await appeler('suivi', `/versions/${version.id}/commentaires`, { methode: 'POST', corps: { texte } });
+      setMessage({ type: 'succes', texte: `Commentaire ajouté sur « ${livrable.titre} ».` });
+      setACommenter(null);
+      await charger();
+    } catch (err) {
+      setErreurs({ texte: err.message }); // la fenetre reste ouverte, le texte n'est pas perdu
+    }
+    setChargement(false);
+  }
+
   async function recuperer(version) {
     setMessage(null);
     try {
@@ -94,7 +138,7 @@ export default function Livrables({ pfe, depot, nomDe }) {
     {
       cle: 'date',
       titre: 'Dépôt',
-      rendu: (v) => `${new Date(v.date).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' })}, ${nomDe(v.deposePar)}`,
+      rendu: (v) => `${dateHeure(v.date)}, ${nomDe(v.deposePar)}`,
     },
     { cle: 'statut', titre: 'Statut', rendu: (v) => <Badge statut={v.statut} /> },
     {
@@ -120,9 +164,16 @@ export default function Livrables({ pfe, depot, nomDe }) {
         <Carte
           key={l.id}
           titre={l.titre}
-          actions={depot && <Bouton variante="secondaire" onClick={() => ouvrir(l)}>Déposer une nouvelle version</Bouton>}
+          actions={(
+            <>
+              <Bouton variante="secondaire" onClick={() => ouvrirCommentaire(l)}>Commenter</Bouton>
+              {depot && <Bouton variante="secondaire" onClick={() => ouvrir(l)}>Déposer une nouvelle version</Bouton>}
+            </>
+          )}
         >
           <Tableau colonnes={colonnes} lignes={l.versions} />
+          <h3>Commentaires</h3>
+          <Commentaires livrable={l} nomDe={nomDe} />
         </Carte>
       ))}
 
@@ -149,6 +200,20 @@ export default function Livrables({ pfe, depot, nomDe }) {
             />
           </>
         )}
+      </FenetreConfirmation>
+
+      <FenetreConfirmation
+        ouverte={aCommenter !== null}
+        titre={aCommenter ? `Commenter « ${aCommenter.livrable.titre} », version ${aCommenter.version.numero}` : ''}
+        texteBouton="Commenter"
+        chargement={chargement}
+        onConfirmer={commenter}
+        onAnnuler={() => setACommenter(null)}
+      >
+        <Champ
+          label="Commentaire" valeur={aCommenter?.texte ?? ''} erreur={erreurs.texte} maxLength={2000} multiligne
+          onChange={(texte) => setACommenter({ ...aCommenter, texte })}
+        />
       </FenetreConfirmation>
     </section>
   );
