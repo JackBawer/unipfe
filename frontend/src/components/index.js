@@ -3,6 +3,7 @@ export { default as Badge } from './Badge.jsx';
 export { default as Bouton } from './Bouton.jsx';
 export { default as Carte } from './Carte.jsx';
 export { default as Champ } from './Champ.jsx';
+export { default as ChampFichier } from './ChampFichier.jsx';
 export { default as FenetreConfirmation } from './FenetreConfirmation.jsx';
 export { default as ListeDeroulante } from './ListeDeroulante.jsx';
 export { default as Message } from './Message.jsx';

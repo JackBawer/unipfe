@@ -68,4 +68,14 @@ jalon : {id, titre, echeance, statut, termineLe}, echeance au format AAAA-MM-JJ
 
 statut : a_faire, termine (en retard = a_faire avec une échéance passée, calculé par le frontend)
 
-Le reste (livrables, rendez-vous, soutenances, notifications) : on l'ajoute au sprint 2.
+Livrables (le binôme et son encadrant seulement)
+- `GET /pfes/:id/livrables` -> [{id, titre, versions: [{id, numero, nomFichier, taille, statut, deposePar, date}]}], la dernière version en premier, taille en octets
+- `POST /pfes/:id/livrables` titre + fichier -> {id, numero} (étudiant du binôme, 409 si le titre existe déjà)
+- `POST /livrables/:id/versions` fichier -> {id, numero} (étudiant du binôme, les anciennes versions restent)
+- `GET /versions/:id/fichier` -> le fichier
+
+Les deux POST reçoivent un FormData, pas du JSON. Fichier : pdf, docx, pptx ou zip, 10 Mo maximum.
+
+statut : depose (valide et a_revoir pour la validation par l'encadrant, pas encore fait)
+
+Le reste (rendez-vous, soutenances, notifications) : on l'ajoute au sprint 2.

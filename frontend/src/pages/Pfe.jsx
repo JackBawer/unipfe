@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { appeler } from '../api.js';
 import { Badge, Bouton, Carte, Message, Tableau } from '../components';
 import Jalons, { Avancement, enRetard } from '../components/Jalons.jsx';
+import Livrables from '../components/Livrables.jsx';
 import { useSession } from '../session.jsx';
 
 // l'avancement des PFE et leurs jalons (UNI-25)
@@ -70,6 +71,9 @@ export default function Pfe() {
     return <>{alerte}<Tableau colonnes={colonnes} lignes={pfes} /></>;
   }
 
+  const encadrant = pfe.encadrantId === utilisateur.id;
+  const etudiant = [pfe.etudiant1Id, pfe.etudiant2Id].includes(utilisateur.id);
+
   return (
     <>
       {alerte}
@@ -83,7 +87,8 @@ export default function Pfe() {
           <dt>Avancement</dt><dd><Avancement jalons={pfe.jalons} /></dd>
         </dl>
       </Carte>
-      <Jalons key={pfe.id} pfe={pfe} modifiable={pfe.encadrantId === utilisateur.id} onChange={charger} />
+      <Jalons key={pfe.id} pfe={pfe} modifiable={encadrant} onChange={charger} />
+      {(encadrant || etudiant) && <Livrables key={`livrables-${pfe.id}`} pfe={pfe} depot={etudiant} nomDe={nomDe} />}
     </>
   );
 }
