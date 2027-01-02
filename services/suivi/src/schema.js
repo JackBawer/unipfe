@@ -79,4 +79,20 @@ export async function initializeSuiviSchema() {
       repondu_le TIMESTAMPTZ
     )
   `);
+
+  // le dossier final, un seul par PFE (UNI-30). Le responsable le valide ou le renvoie avec un motif (UNI-31)
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS dossiers (
+      id SERIAL PRIMARY KEY,
+      pfe_id INTEGER NOT NULL UNIQUE REFERENCES pfes (id),
+      nom_fichier VARCHAR(200) NOT NULL,
+      contenu BYTEA NOT NULL,
+      statut VARCHAR(20) NOT NULL DEFAULT 'a_verifier',
+      motif TEXT,
+      depose_par UUID NOT NULL,
+      depose_le TIMESTAMPTZ NOT NULL DEFAULT now(),
+      verifie_par UUID,
+      verifie_le TIMESTAMPTZ
+    )
+  `);
 }

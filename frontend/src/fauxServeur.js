@@ -20,6 +20,8 @@ const pfe = {
   jalons: [{ id: 1, titre: 'Cadrage', echeance: '2027-02-01', statut: 'a_faire', termineLe: null }],
 };
 const rendezvous = [];
+let dossier = null;
+let fichierDossier = null;
 
 const ok = (donnees) => ({ code: 200, donnees });
 const refus = (code, erreur) => ({ code, donnees: { erreur } });
@@ -64,6 +66,17 @@ export async function repondre(chemin, methode, corps, token) {
     const choisi = rendezvous.find((r) => r.id === Number(chemin.split('/')[2]));
     choisi.statut = corps.reponse;
     return ok({ ...choisi });
+  }
+
+  if (route === 'GET /pfes/1/dossier') return ok({ dossier });
+  if (route === 'GET /pfes/1/dossier/fichier') return ok(fichierDossier);
+  if (route === 'POST /pfes/1/dossier') {
+    fichierDossier = corps.get('fichier');
+    dossier = {
+      id: 1, statut: 'a_verifier', motif: null, nomFichier: fichierDossier.name, taille: fichierDossier.size,
+      deposePar: moi.id, date: new Date().toISOString(),
+    };
+    return ok(dossier);
   }
 
   return refus(404, `Route pas encore simulée : ${route}`);

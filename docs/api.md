@@ -90,4 +90,13 @@ rendezvous : {id, demandeurId, date, motif, statut}, date au format 2027-01-10T0
 
 statut : en_attente, accepte, refuse
 
+Dossier final
+- `POST /pfes/:id/dossier` fichier -> dossier (étudiant du binôme, FormData, PDF de 10 Mo maximum, remplace l'ancien, 409 si déjà validé)
+- `GET /pfes/:id/dossier` -> {dossier}, null si rien n'est déposé (binôme, encadrant, responsable)
+- `GET /pfes/:id/dossier/fichier` -> le PDF (binôme, encadrant, responsable)
+
+dossier : {id, statut, motif, nomFichier, taille, deposePar, date}
+
+statut : a_verifier, valide, renvoye
+
 Le reste (soutenances, notifications) : on l'ajoute au sprint 2.

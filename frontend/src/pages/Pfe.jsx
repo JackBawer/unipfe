@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { appeler } from '../api.js';
 import { Badge, Bouton, Carte, Message, Tableau } from '../components';
+import DossierFinal from '../components/DossierFinal.jsx';
 import Jalons, { Avancement, enRetard } from '../components/Jalons.jsx';
 import Livrables from '../components/Livrables.jsx';
 import RendezVous from '../components/RendezVous.jsx';
@@ -91,6 +92,7 @@ export default function Pfe() {
       <Jalons key={pfe.id} pfe={pfe} modifiable={encadrant} onChange={charger} />
       {(encadrant || etudiant) && <Livrables key={`livrables-${pfe.id}`} pfe={pfe} depot={etudiant} nomDe={nomDe} />}
       {(encadrant || etudiant) && <RendezVous key={`rendezvous-${pfe.id}`} pfe={pfe} demande={etudiant} nomDe={nomDe} />}
+      <DossierFinal key={`dossier-${pfe.id}`} pfe={pfe} depot={etudiant} nomDe={nomDe} />
     </>
   );
 }

@@ -2,6 +2,7 @@ import cors from 'cors';
 import express from 'express';
 import { pool } from './db.js';
 import { initializeSuiviSchema } from './schema.js';
+import { dossiersRouter } from './routes/dossiers.js';
 import { jalonsRouter } from './routes/jalons.js';
 import { livrablesRouter } from './routes/livrables.js';
 import { pfesRouter } from './routes/pfes.js';
@@ -25,6 +26,7 @@ app.use(pfesRouter);
 app.use(jalonsRouter);
 app.use(livrablesRouter);
 app.use(rendezvousRouter);
+app.use(dossiersRouter);
 
 app.use((_req, res) => res.status(404).json({ erreur: 'Route inexistante' }));
 
