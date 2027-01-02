@@ -69,16 +69,17 @@ jalon : {id, titre, echeance, statut, termineLe}, echeance au format AAAA-MM-JJ
 statut : a_faire, termine (en retard = a_faire avec une échéance passée, calculé par le frontend)
 
 Livrables (le binôme et son encadrant seulement)
-- `GET /pfes/:id/livrables` -> [{id, titre, versions: [{id, numero, nomFichier, taille, statut, deposePar, date, commentaires}]}], la dernière version en premier, taille en octets
+- `GET /pfes/:id/livrables` -> [{id, titre, versions: [{id, numero, nomFichier, taille, statut, deposePar, date, decideLe, commentaires}]}], la dernière version en premier, taille en octets
 - `POST /pfes/:id/livrables` titre + fichier -> {id, numero} (étudiant du binôme, 409 si le titre existe déjà)
 - `POST /livrables/:id/versions` fichier -> {id, numero} (étudiant du binôme, les anciennes versions restent)
 - `GET /versions/:id/fichier` -> le fichier
 - `POST /versions/:id/commentaires` {texte} -> commentaire (binôme et encadrant, 2000 caractères maximum)
+- `PATCH /versions/:id/decision` {decision, commentaire} -> {id, numero, statut, decideLe} (encadrant, decision = valide ou a_revoir, commentaire obligatoire si a_revoir, 409 si déjà décidé ou si une version plus récente existe)
 
 commentaire : {id, auteurId, texte, date}
 
 Les deux dépôts reçoivent un FormData, pas du JSON. Fichier : pdf, docx, pptx ou zip, 10 Mo maximum.
 
-statut : depose (valide et a_revoir pour la validation par l'encadrant, pas encore fait)
+statut : depose, valide, a_revoir
 
 Le reste (rendez-vous, soutenances, notifications) : on l'ajoute au sprint 2.

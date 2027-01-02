@@ -55,6 +55,13 @@ export async function initializeSuiviSchema() {
     )
   `);
 
+  // qui a valide ou renvoye la version et quand (UNI-28). ALTER : la table existe deja chez ceux qui ont lance UNI-26
+  await pool.query(`
+    ALTER TABLE versions
+      ADD COLUMN IF NOT EXISTS decide_par UUID,
+      ADD COLUMN IF NOT EXISTS decide_le TIMESTAMPTZ
+  `);
+
   // un commentaire porte sur une version precise du livrable (UNI-27)
   await pool.query(`
     CREATE TABLE IF NOT EXISTS commentaires (
