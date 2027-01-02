@@ -79,5 +79,13 @@ export async function repondre(chemin, methode, corps, token) {
     return ok(dossier);
   }
 
+  if (route === 'GET /dossiers?statut=a_verifier') {
+    return ok(dossier?.statut === 'a_verifier' ? [{ ...pfe, ...dossier, pfeId: pfe.id }] : []);
+  }
+  if (route === 'PATCH /dossiers/1/decision') {
+    dossier = { ...dossier, statut: corps.decision, motif: corps.motif || null };
+    return ok(dossier);
+  }
+
   return refus(404, `Route pas encore simulée : ${route}`);
 }

@@ -78,3 +78,45 @@ dossiersRouter.get(
     res.attachment(dossier.nom_fichier).set('X-Content-Type-Options', 'nosniff').send(dossier.contenu);
   }
 );
+
+// la liste des dossiers pour le responsable, le plus ancien en premier (UNI-31)
+dossiersRouter.get('/dossiers', verifierToken, autoriser('responsable'), async (req, res) => {
+  // sans statut dans l'url on renvoie tous les dossiers
+  const { rows } = await pool.query(
+    `SELECT d.id, d.pfe_id AS "pfeId", p.titre, p.etudiant1_id AS "etudiant1Id", p.etudiant2_id AS "etudiant2Id",
+            p.encadrant_id AS "encadrantId", d.statut, d.motif, d.nom_fichier AS "nomFichier", d.depose_le AS "date"
+     FROM dossiers d JOIN pfes p ON p.id = d.pfe_id
+     WHERE $1::text IS NULL OR d.statut = $1 ORDER BY d.depose_le`,
+    [req.query.statut || null]
+  );
+  res.json(rows);
+});
+
+// valider un dossier, ou le renvoyer au binome avec un motif (UNI-31)
+dossiersRouter.patch('/dossiers/:id/decision', verifierToken, autoriser('responsable'), async (req, res) => {
+  if (!/^\d{1,9}$/.test(req.params.id)) return res.status(404).json({ erreur: 'Dossier introuvable' });
+
+  const { decision, motif } = req.body || {};
+  if (decision !== 'valide' && decision !== 'renvoye') {
+    return res.status(400).json({ erreur: 'La décision doit être valide ou renvoye' });
+  }
+  // le motif est obligatoire pour que le binome sache quoi corriger
+  if (decision === 'renvoye') {
+    if (typeof motif !== 'string' || !motif.trim()) {
+      return res.status(400).json({ erreur: 'Le motif est obligatoire pour renvoyer un dossier' });
+    }
+    if (motif.trim().length > 1000) return res.status(400).json({ erreur: 'Le motif est trop long (1000 caractères maximum)' });
+  }
+
+  // "AND statut = 'a_verifier'" : si la decision est deja prise, aucune ligne ne change
+  const { rows: [dossier] } = await pool.query(
+    `UPDATE dossiers SET statut = $1, motif = $2, verifie_par = $3, verifie_le = now()
+     WHERE id = $4 AND statut = 'a_verifier' RETURNING ${COLONNES}`,
+    [decision, decision === 'renvoye' ? motif.trim() : null, req.user.id, req.params.id]
+  );
+  if (dossier) return res.json(dossier);
+
+  const { rowCount } = await pool.query('SELECT 1 FROM dossiers WHERE id = $1', [req.params.id]);
+  if (rowCount === 0) return res.status(404).json({ erreur: 'Dossier introuvable' });
+  res.status(409).json({ erreur: 'Ce dossier est déjà traité' });
+});

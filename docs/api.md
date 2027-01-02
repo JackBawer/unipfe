@@ -94,6 +94,8 @@ Dossier final
 - `POST /pfes/:id/dossier` fichier -> dossier (étudiant du binôme, FormData, PDF de 10 Mo maximum, remplace l'ancien, 409 si déjà validé)
 - `GET /pfes/:id/dossier` -> {dossier}, null si rien n'est déposé (binôme, encadrant, responsable)
 - `GET /pfes/:id/dossier/fichier` -> le PDF (binôme, encadrant, responsable)
+- `GET /dossiers?statut=` (responsable) -> [{id, pfeId, titre, etudiant1Id, etudiant2Id, encadrantId, statut, motif, nomFichier, date}]
+- `PATCH /dossiers/:id/decision` {decision, motif} -> dossier (responsable, decision = valide ou renvoye, motif obligatoire si renvoye, 409 si déjà traité)
 
 dossier : {id, statut, motif, nomFichier, taille, deposePar, date}
 
