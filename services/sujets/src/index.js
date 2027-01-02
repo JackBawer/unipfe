@@ -5,6 +5,7 @@ import { initializeSujetsSchema } from './schema.js';
 import { affectationsRouter } from './routes/affectations.js';
 import { binomesRouter } from './routes/binomes.js';
 import { candidaturesRouter } from './routes/candidatures.js';
+import { conflitsRouter } from './routes/conflits.js';
 import { sujetsRouter } from './routes/sujets.js';
 
 const app = express();
@@ -16,6 +17,7 @@ app.use(sujetsRouter);
 app.use(binomesRouter);
 app.use(candidaturesRouter);
 app.use(affectationsRouter);
+app.use(conflitsRouter);
 
 app.get('/health', async (_req, res) => {
   try {

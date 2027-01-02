@@ -49,6 +49,8 @@ Candidatures
 - `PATCH /candidatures/:id/decision` {decision, motif} (responsable, decision = accepte ou refuse, motif obligatoire si refuse, accepter met le sujet en attribue et ferme les autres candidatures du sujet et du binôme)
 - `POST /affectations` {candidatureId, encadrantId} -> {id, candidatureId, encadrantId, date} (responsable, candidature acceptee, crée le PFE dans le service suivi, 409 si déjà un encadrant)
 - `GET /affectations` (responsable) -> [{id, candidatureId, encadrantId, date, sujetId, sujetTitre, etudiant1Id, etudiant2Id}]
+- `GET /conflits` (responsable) -> [{sujetId, sujetTitre, candidatures: [{id, etudiant1Id, etudiant2Id, date}]}], les sujets demandés par au moins 2 binômes
+- `POST /conflits/:sujetId/resoudre` {candidatureId, motif} (responsable, la candidature choisie est acceptee, les autres sont refusees avec le motif, 409 s'il n'y a plus de conflit)
 
 statut : en_attente, acceptee, refusee, close
 
