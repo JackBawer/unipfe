@@ -3,6 +3,7 @@ import { appeler } from '../api.js';
 import { Badge, Bouton, Carte, Message, Tableau } from '../components';
 import Jalons, { Avancement, enRetard } from '../components/Jalons.jsx';
 import Livrables from '../components/Livrables.jsx';
+import RendezVous from '../components/RendezVous.jsx';
 import { useSession } from '../session.jsx';
 
 // l'avancement des PFE et leurs jalons (UNI-25)
@@ -89,6 +90,7 @@ export default function Pfe() {
       </Carte>
       <Jalons key={pfe.id} pfe={pfe} modifiable={encadrant} onChange={charger} />
       {(encadrant || etudiant) && <Livrables key={`livrables-${pfe.id}`} pfe={pfe} depot={etudiant} nomDe={nomDe} />}
+      {(encadrant || etudiant) && <RendezVous key={`rendezvous-${pfe.id}`} pfe={pfe} demande={etudiant} nomDe={nomDe} />}
     </>
   );
 }

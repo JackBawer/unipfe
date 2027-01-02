@@ -65,4 +65,18 @@ export async function initializeSuiviSchema() {
       cree_le TIMESTAMPTZ NOT NULL DEFAULT now()
     )
   `);
+
+  // un etudiant du binome demande un rendez-vous, l'encadrant repond (UNI-29)
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS rendezvous (
+      id SERIAL PRIMARY KEY,
+      pfe_id INTEGER NOT NULL REFERENCES pfes (id),
+      demandeur_id UUID NOT NULL,
+      date TIMESTAMPTZ NOT NULL,
+      motif VARCHAR(500) NOT NULL,
+      statut VARCHAR(20) NOT NULL DEFAULT 'en_attente',
+      cree_le TIMESTAMPTZ NOT NULL DEFAULT now(),
+      repondu_le TIMESTAMPTZ
+    )
+  `);
 }

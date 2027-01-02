@@ -81,4 +81,13 @@ Les deux dépôts reçoivent un FormData, pas du JSON. Fichier : pdf, docx, pptx
 
 statut : depose (valide et a_revoir pour la validation par l'encadrant, pas encore fait)
 
-Le reste (rendez-vous, soutenances, notifications) : on l'ajoute au sprint 2.
+Rendez-vous (le binôme et son encadrant seulement)
+- `GET /pfes/:id/rendezvous` -> [rendezvous], le plus récent en premier
+- `POST /pfes/:id/rendezvous` {date, motif} -> rendezvous (étudiant du binôme, date future, motif de 500 caractères maximum)
+- `PATCH /rendezvous/:id` {reponse} -> rendezvous (encadrant du PFE, reponse = accepte ou refuse, 409 si déjà traité)
+
+rendezvous : {id, demandeurId, date, motif, statut}, date au format 2027-01-10T09:00:00.000Z
+
+statut : en_attente, accepte, refuse
+
+Le reste (soutenances, notifications) : on l'ajoute au sprint 2.

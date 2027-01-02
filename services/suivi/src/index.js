@@ -5,6 +5,7 @@ import { initializeSuiviSchema } from './schema.js';
 import { jalonsRouter } from './routes/jalons.js';
 import { livrablesRouter } from './routes/livrables.js';
 import { pfesRouter } from './routes/pfes.js';
+import { rendezvousRouter } from './routes/rendezvous.js';
 
 const app = express();
 
@@ -23,6 +24,7 @@ app.get('/health', async (_req, res) => {
 app.use(pfesRouter);
 app.use(jalonsRouter);
 app.use(livrablesRouter);
+app.use(rendezvousRouter);
 
 app.use((_req, res) => res.status(404).json({ erreur: 'Route inexistante' }));
 

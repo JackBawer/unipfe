@@ -15,6 +15,12 @@ const candidatures = [
   { id: 2, sujetId: 12, sujetTitre: 'Suivi de colis en temps réel', date: '2026-12-28T15:30:00Z', statut: 'refusee', motif: 'Sujet réservé à la spécialité Réseaux.' },
 ];
 
+const pfe = {
+  id: 1, titre: 'Application de suivi des stages', etudiant1Id: 1, etudiant2Id: 2, encadrantId: 3,
+  jalons: [{ id: 1, titre: 'Cadrage', echeance: '2027-02-01', statut: 'a_faire', termineLe: null }],
+};
+const rendezvous = [];
+
 const ok = (donnees) => ({ code: 200, donnees });
 const refus = (code, erreur) => ({ code, donnees: { erreur } });
 
@@ -42,6 +48,22 @@ export async function repondre(chemin, methode, corps, token) {
   if (route === 'GET /candidatures/mes') {
     if (moi.id === 1) return ok({ binomeId: 7, candidatures });
     return ok({ binomeId: null, candidatures: [] });
+  }
+
+  const membre = [pfe.etudiant1Id, pfe.etudiant2Id, pfe.encadrantId].includes(moi.id);
+  if (route === 'GET /pfes') return ok(membre || moi.roles.includes('responsable') ? [pfe] : []);
+  if (route === 'POST /users/noms') return ok(comptes.filter((c) => corps.ids.includes(c.id)));
+  if (route === 'GET /pfes/1/livrables') return ok([]);
+
+  if (route === 'GET /pfes/1/rendezvous') return ok([...rendezvous]);
+  if (route === 'POST /pfes/1/rendezvous') {
+    rendezvous.unshift({ id: rendezvous.length + 1, demandeurId: moi.id, ...corps, statut: 'en_attente' });
+    return ok(rendezvous[0]);
+  }
+  if (route.startsWith('PATCH /rendezvous/')) {
+    const choisi = rendezvous.find((r) => r.id === Number(chemin.split('/')[2]));
+    choisi.statut = corps.reponse;
+    return ok({ ...choisi });
   }
 
   return refus(404, `Route pas encore simulée : ${route}`);
